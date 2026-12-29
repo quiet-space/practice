@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>컴퓨터공학 개념 실습실</title>
+<meta name="claude:search" content="컴퓨터공학 1학년을 위한 한국어 실습 페이지. 다섯 탭에서 C 포인터, 서브넷 마스크, 암호(해시, 대칭키, RSA), 취약점 분석 도구(CLI, 프로그램), 해킹 유형과 악성코드를 배운다. 메모리 그림, 비트 칸, 해시 비교, RSA 계산, 가상 서버 점검, SQL 인젝션 모의 화면을 직접 조작하고 탭마다 퀴즈로 끝난다. 흰 조작 영역과 파란 그림 영역으로 된 시각화 튜토리얼.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#11152b,#eef0fb);--sub:light-dark(#555b75,#a9afca);--line:light-dark(#d5d8e4,#333a57);--mem:light-dark(#2340d9,#1b2f9e);--yel:#ffd93b;--red:#ff5a4a;--ok:light-dark(#0b6b57,#5fd9bd);--bad:light-dark(#c02a1c,#ff8a7d);--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.12;letter-spacing:-.02em}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.25;letter-spacing:-.01em}
+code,pre,.m{font-family:var(--mono)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+button:hover:not(:disabled){border-color:currentColor}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--yel);border-color:var(--yel);color:#11152b;font-weight:700}
+header{padding:24px max(4vw,16px) 0;border-bottom:1.5px solid var(--line)}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav button{flex:none;border:0;border-bottom:4px solid transparent;border-radius:0;padding:8px 14px;color:var(--sub)}
+nav button[aria-current]{border-color:light-dark(#2340d9,#ffd93b);color:var(--ink);font-weight:700}
+nav .d{color:var(--ok);font-weight:700}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:600px}
+.left{padding:28px max(4vw,16px) 32px;display:flex;flex-direction:column;gap:16px}
+.mem{background:var(--mem);color:#fff;padding:28px max(4vw,16px) 32px;display:flex;flex-direction:column;justify-content:center}
+#note{min-height:3.2em;font-size:17px}
+#code{border-block:1.5px solid var(--line);padding:10px 0;margin:0;overflow-x:auto;font-size:15px;line-height:1.75}
+#code div{padding:0 10px;white-space:pre;width:max-content;min-width:100%}
+#code .on{background:var(--yel);color:#11152b;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.out{font:15px/1.6 var(--mono);min-height:44px;padding:9px 12px;background:light-dark(#11152b,#262c47);color:#fff;border-radius:8px;white-space:pre-wrap}
+.out::before{content:"출력  ";color:#a9afca}
+.out.err{color:#ff9d92}
+.check{border-top:4px solid var(--mem);padding-top:16px;display:grid;gap:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font-family:var(--mono);text-align:left}
+.opts .r{border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts .w{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.opts :disabled{opacity:1}
+.fb.g{color:var(--ok)}.fb.b{color:var(--bad)}
+#cells{position:relative;width:100%;max-width:520px;margin:0 auto;padding-right:84px}
+#cells svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fr{font:600 14px var(--mono);margin:16px 0 4px 86px;color:#d5dcff}
+.fr:first-child{margin-top:0}
+.cell{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.ad{font:14px var(--mono);color:#d5dcff;text-align:right;padding:2px 4px;border-radius:4px;justify-self:end}
+.ad.hit{background:var(--yel);color:#11152b;font-weight:600}
+.box{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;padding:6px 14px;border:0;border-radius:6px;background:#fff;color:#11152b;font-family:var(--mono);text-align:left}
+.box small,.box b{white-space:nowrap}.box small{font-size:14px;color:#4a5070}
+.box b{font-size:22px;font-weight:600}
+.box.ptr{background:var(--yel)}.box.ptr small{color:#554700}.box.ptr b{font-size:18px}
+.box.no{background:none;outline:1.5px dashed #8fa0f5;outline-offset:-1.5px}
+.box.ch{box-shadow:0 0 0 4px var(--red);animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.box.ch{animation:none}}
+#ex{width:100%;max-width:520px;margin:20px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;border-top:1.5px solid #8fa0f5;padding-top:12px;font:15px/1.7 var(--mono)}
+#ex div{display:flex;justify-content:space-between;gap:8px}
+#ex b{font-weight:600}
+.task{display:flex;gap:10px}.task.k{color:var(--ok);font-weight:600}
+input[type=number]{width:84px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;font:16px var(--mono)}
+.recap{display:grid;gap:20px;max-width:470px;margin:0 auto}
+.recap p{font-size:17px}.recap code{display:block;font-size:30px;font-weight:600;color:var(--yel)}
+section{padding:44px max(4vw,16px);border-top:1.5px solid var(--line)}
+section>div{max-width:1240px;margin:auto}
+.real{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 5vw;margin-top:20px}
+.real pre{margin:0;overflow-x:auto;font-size:14px;line-height:1.65}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.by{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 14px}
+.by i{font:600 15px var(--mono);background:var(--mem);color:#fff;padding:7px 8px;border-radius:4px}
+.by.y i{background:var(--yel);color:#11152b}
+.use{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}
+.use pre{margin:8px 0;font-size:14px;line-height:1.65;overflow-x:auto}
+@media(min-width:1000px){.box{min-height:66px}.box b{font-size:26px}.box.ptr b{font-size:21px}}
+@media(min-width:641px) and (max-width:900px){.box{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}}
+@media(max-width:640px){
+.mem.first{order:-1}.first .box{min-height:42px;padding-block:3px}.first .cell{margin-bottom:6px}.first .fr{margin-block:8px 2px}.first #ex{margin-top:10px;padding-top:8px;font-size:14px;line-height:1.5}.first.long #ex{display:none}
+.app{min-height:0}
+.app,.real,.use{grid-template-columns:minmax(0,1fr)}
+.left{padding-block:20px}#code{font-size:14px}
+.ctl{position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:2}
+.mem{padding-block:16px}
+}
+.tabs{background:light-dark(#11152b,#2c3459);display:flex;gap:4px;padding:10px max(4vw,16px) 0}
+.tabs button{border:0;border-radius:8px 8px 0 0;color:#d5dcff;padding:10px 20px;font-weight:600;min-height:48px}
+.tabs [aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.tabs button:focus-visible{outline-offset:-4px}
+#ts input[type=text]{width:100%;max-width:230px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;font:16px var(--mono)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:light-dark(#2340d9,#ffd93b);cursor:pointer}
+#ts label{font-weight:600}
+.pf{font:600 30px/1.2 var(--mono)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;border-block:1.5px solid var(--line);padding:12px 0;margin:0}
+.res dt{color:var(--sub)}.res dd{margin:0;font:600 16px/1.6 var(--mono);text-align:right}
+.bits{width:100%;max-width:540px;margin:0 auto;display:grid;gap:14px}
+.oct{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;align-items:center;font:600 18px var(--mono)}
+.oct>:last-child{text-align:right}
+.oct.hd{font:14px/1.3 "IBM Plex Sans KR",sans-serif;color:#d5dcff}
+.oct.hd span:nth-child(2){text-align:center}
+.bb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.bb i{font:600 18px var(--mono);height:clamp(40px,5vw,58px);display:grid;place-items:center;border-radius:4px;background:#fff;color:#11152b}
+.bb .n{background:var(--yel)}.bb .e{background:none;outline:1.5px dashed #8fa0f5;outline-offset:-1.5px}
+#s1 .bb i{cursor:pointer}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}.key b{color:var(--yel)}
+.calc{display:grid;gap:12px}.calc p{font-size:15px;color:#d5dcff;margin-bottom:4px}.calc .oct{grid-template-columns:minmax(0,1fr) 52px}
+.calc .sum{border-top:2px solid #fff;padding-top:12px}
+.blk{display:grid;gap:6px;height:min(440px,60vh);width:100%;max-width:560px;margin:0 auto}
+.blk button{border:0;border-radius:6px;background:#fff;color:#11152b;font:600 15px/1.3 var(--mono);padding:4px;min-height:0;overflow-wrap:normal}
+.blk [aria-pressed=true]{background:var(--yel)}
+.net{width:100%;max-width:520px;margin:0 auto;display:grid;gap:0;justify-items:center;text-align:center}
+.host{background:#fff;color:#11152b;border-radius:8px;padding:12px 18px;width:min(100%,280px);font:600 18px/1.4 var(--mono)}
+.host small{display:block;font:15px "IBM Plex Sans KR",sans-serif;color:#4a5070}
+.zone{width:100%;border:2px solid #8fa0f5;border-radius:12px;padding:18px 14px;display:grid;gap:0;justify-items:center}
+.zone p{font:600 15px var(--mono);margin-bottom:12px;color:#d5dcff}.zone p.y{color:var(--yel)}
+.wire{width:4px;height:38px;background:var(--yel)}
+.dev{background:var(--yel);color:#11152b;border-radius:8px;padding:8px 18px;font-weight:700}
+@media(max-width:640px){.tabs button{flex:1;padding-inline:8px}.bits{gap:8px}.bb i{height:34px;font-size:16px}.oct{grid-template-columns:34px minmax(0,1fr) 34px;gap:8px;font-size:15px}.blk{height:250px}.blk button{font-size:14px}.wire{height:20px}.zone{padding:10px}.host{padding:8px}.key{display:none}}
+pre.out::before{display:block;content:"출력"}
+.oct.hd span{white-space:nowrap}.oct.hd span:last-child{justify-self:end}
+.tabs{overflow-x:auto}.tabs button{flex:none}
+.sec input[type=text]{display:block;width:100%;max-width:340px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 12px;font:16px var(--mono)}
+.sec label{font-weight:600}
+.res.tx{grid-template-columns:auto minmax(0,1fr)}.res.tx dd{font-family:var(--mono),"IBM Plex Sans KR",sans-serif}
+.opts.tx button{font-family:inherit}
+.det{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.det h3{font-size:24px;line-height:1.2}
+.det .res dd,.opts.tx,.grp button{font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.term,.sql{overflow-x:auto}.term{margin:0;padding:12px;border-radius:8px;background:light-dark(#11152b,#262c47);color:#fff;font-size:14px;line-height:1.65}
+.fl{width:100%;max-width:480px;margin:0 auto;display:grid;justify-items:center;text-align:center;gap:10px}
+.fl .host{width:100%;overflow-wrap:anywhere;word-break:normal;font-size:20px}.fl .host.y{background:var(--yel)}.fl .y small{color:#554700}
+.host.bad{background:var(--red);color:#11152b}.host.bad small{color:#11152b}
+.fl .sm{font-size:16px}.ar{font:600 16px/1.4 var(--mono);white-space:pre-wrap}sup{line-height:0;font-size:.75em}
+.why{max-width:40ch}
+.sql{width:100%;margin:0;text-align:left;background:#fff;color:#11152b;border-radius:8px;padding:16px;font-size:16px;line-height:1.7}.sql mark{background:var(--yel);color:inherit;padding:2px 3px;border-radius:3px}
+.hash{width:100%;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}.hash i{aspect-ratio:1;border-radius:3px;background:#fff}.hash .n{background:var(--yel)}
+.grp{width:100%;max-width:560px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}.grp h3{font-size:16px;margin-bottom:8px}
+.it,.steps button{background:#fff;border-color:#fff;color:#11152b;font-weight:600}
+.it[aria-pressed=true],.steps [aria-pressed=true]{background:var(--yel);border-color:var(--yel)}
+.flt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flt span{flex:0 0 72px;font-weight:600}
+.flt button{border:1.5px solid #8fa0f5;border-radius:22px;padding:6px 14px;color:#fff}.flt [aria-pressed=true]{background:#11152b;border-color:#fff;font-weight:700}
+.cnt{font-weight:600;color:#d5dcff}.inl{display:none!important}
+.osl{width:100%;max-width:560px;margin:0 auto;display:grid;gap:8px}.osl h3{font-size:20px;margin-bottom:4px}
+.osl>div{background:#fff;color:#11152b;border-radius:8px;padding:10px 14px;display:grid;gap:2px}.osl code{font-size:15px;background:#e7eaff;padding:3px 8px;border-radius:4px;justify-self:start}.osl p{font-size:15px}
+@media(min-width:641px) and (min-height:640px){.app:has(.list) .left{align-self:start;position:sticky;top:0}}
+.list{justify-content:flex-start}
+.steps{width:100%;max-width:380px;margin:0 auto;display:grid;gap:26px}.steps button{position:relative;min-height:62px;font-size:18px}
+.steps button+button::before{content:"";position:absolute;left:50%;top:-28px;height:26px;width:4px;margin-left:-2px;background:var(--yel)}
+.ports{width:100%;max-width:460px;margin:0 auto;display:grid;gap:8px;border:2px solid #8fa0f5;border-radius:12px;padding:16px}.ports p{font-weight:600}
+.ports button{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:0;color:#11152b;text-align:left;min-height:52px}
+.ports [aria-pressed=true]{background:var(--yel)}.ports b{font-family:var(--mono)}.ports em{font-style:normal;font-weight:700;font-size:14px}.ports .bad{background:var(--red);padding:2px 8px;border-radius:4px}
+.big{width:100%;max-width:480px;margin:0 auto;display:grid;gap:14px}.big p{font-size:18px}.big strong{font-size:clamp(36px,5vw,60px);line-height:1.1;color:var(--yel)}.bar{height:18px;border-radius:4px;background:#8fa0f5;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel)}
+@media(max-width:640px){.tabs{padding-inline:8px}.tabs{gap:0}.tabs button{padding-inline:10px}.grp{gap:12px}.grp h3{margin-bottom:4px}.grp button{padding:6px 11px;font-size:15px}.flt span{flex-basis:100%;font-size:14px}.flt button{padding:4px 11px}.left .det{display:none}.inl{display:grid!important;background:var(--bg);color:var(--ink);border-radius:8px;padding:14px;margin-top:8px}.osl>div{padding:8px 12px}.steps{gap:12px}.steps button{min-height:44px;font-size:16px}.steps button+button::before{top:-14px;height:12px}.hash{max-width:250px}.fl{gap:5px}.fl .host{font-size:17px;padding:8px}.fl .sm{font-size:14px}.ports{padding:10px;gap:6px}.ports button{min-height:44px;padding-block:4px}.sql{font-size:14px;padding:12px}}
+</style>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="주제"><button role="tab" id="tab-p" aria-controls="tp" aria-selected="true">포인터</button><button role="tab" id="tab-s" aria-controls="ts" aria-selected="false" tabindex="-1">서브넷</button><button role="tab" id="tab-c" aria-controls="tc" aria-selected="false" tabindex="-1">암호</button><button role="tab" id="tab-v" aria-controls="tv" aria-selected="false" tabindex="-1">분석 도구</button><button role="tab" id="tab-h" aria-controls="th" aria-selected="false" tabindex="-1">해킹 유형</button></div>
+<div id="tp" role="tabpanel" aria-labelledby="tab-p">
+<header>
+<h1>포인터는 주소를 담는 변수다</h1>
+<nav id="nav" aria-label="학습 단계"></nav>
+</header>
+<main class="app">
+<div class="left" id="left"></div>
+<div class="mem" id="mem" aria-label="메모리 그림"><div id="cells"></div><div id="ex"></div></div>
+</main>
+<section><div>
+<h2>실제 컴퓨터에서 실행한 결과</h2>
+<div class="real">
+<div><div class="top"><strong>pointer.c</strong><button id="copy">코드 복사</button></div>
+<pre id="src">#include &lt;stdio.h&gt;
+
+void bytes(const char *name, void *addr, size_t n) {
+    unsigned char *b = addr;
+    printf("%-2s", name);
+    for (size_t i = 0; i &lt; n; i++) printf(" %02x", b[i]);
+    printf("\n");
+}
+
+int main(void) {
+    int x = 10;
+    int *p = &amp;x;
+
+    printf("&amp;x = %p\n", (void *)&amp;x);
+    printf("p  = %p\n", (void *)p);
+    printf("*p = %d\n", *p);
+    printf("sizeof x = %zu, sizeof p = %zu\n", sizeof x, sizeof p);
+
+    bytes("x", &amp;x, sizeof x);
+    bytes("p", &amp;p, sizeof p);
+
+    *p = 99;
+    printf("x  = %d\n", x);
+    return 0;
+}</pre></div>
+<div>
+<pre class="out">
+&amp;x = 0x7ffcfa5ad50c
+p  = 0x7ffcfa5ad50c
+*p = 10
+sizeof x = 4, sizeof p = 8
+x  0a 00 00 00
+p  0c d5 5a fa fc 7f 00 00
+x  = 99</pre>
+<p style="margin:18px 0 0"><strong>x의 4바이트</strong>: 10은 16진수로 0a</p>
+<div class="by"><i>0a</i><i>00</i><i>00</i><i>00</i></div>
+<p><strong>p의 8바이트</strong>: 거꾸로 읽으면 x의 주소 7ffcfa5ad50c</p>
+<div class="by y"><i>0c</i><i>d5</i><i>5a</i><i>fa</i><i>fc</i><i>7f</i><i>00</i><i>00</i></div>
+<p style="color:var(--sub)">64비트 리눅스, gcc 기준. 낮은 자리 바이트부터 저장하는 방식(리틀 엔디언)이라 순서가 뒤집혀 보입니다. 주소는 실행할 때마다 달라질 수 있습니다.</p>
+</div></div>
+</div></section>
+<section><div>
+<h2>이미 이런 곳에서 쓰고 있다</h2>
+<div class="use">
+<div><h3>입력 받기</h3><pre>int age;
+scanf("%d", &amp;age);</pre><p>scanf가 age에 값을 써 넣으려면 주소가 필요합니다.</p></div>
+<div><h3>배열 넘기기</h3><pre>int sum(int *a, int n);
+sum(scores, 100);</pre><p>100칸을 복사하지 않고 첫 칸의 주소만 넘깁니다.</p></div>
+<div><h3>연결 리스트</h3><pre>struct Node {
+    int data;
+    struct Node *next;
+};</pre><p>다음 노드의 주소를 저장해 흩어진 칸을 잇습니다.</p></div>
+</div>
+</div></section>
+</div>
+<div id="ts" role="tabpanel" aria-labelledby="tab-s" hidden>
+<header><h1>서브넷은 네트워크를 나눈 조각이다</h1><nav id="snav" aria-label="서브넷 학습 단계"></nav></header>
+<main class="app"><div class="left" id="sl"></div><div class="mem" id="sm" aria-label="서브넷 그림"></div></main>
+<section><div>
+<h2>C로 직접 계산한 결과</h2>
+<div class="real">
+<div><div class="top"><strong>subnet.c</strong><button id="scopy">코드 복사</button></div><pre id="ssrc">#include &lt;stdio.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+void show(const char *name, uint32_t ip) {
+    struct in_addr a = { htonl(ip) };
+    printf("%-10s %s\n", name, inet_ntoa(a));
+}
+
+int main(void) {
+    struct in_addr in;
+    int prefix = 26;
+
+    inet_pton(AF_INET, "192.168.0.130", &amp;in);
+    uint32_t ip   = ntohl(in.s_addr);
+    uint32_t mask = 0xFFFFFFFFu &lt;&lt; (32 - prefix);
+
+    show("ip", ip);
+    show("mask", mask);
+    show("network", ip &amp; mask);
+    show("broadcast", ip | ~mask);
+    printf("%-10s %u\n", "hosts", ~mask - 1);
+    return 0;
+}</pre></div>
+<div><pre class="out">
+ip         192.168.0.130
+mask       255.255.255.192
+network    192.168.0.128
+broadcast  192.168.0.191
+hosts      62</pre>
+<div class="use" style="grid-template-columns:minmax(0,1fr)">
+<div><h3>네트워크 주소</h3><pre>ip &amp; mask</pre><p>호스트 비트를 모두 0으로 만듭니다.</p></div>
+<div><h3>브로드캐스트 주소</h3><pre>ip | ~mask</pre><p>호스트 비트를 모두 1로 만듭니다.</p></div>
+<div><h3>포인터도 등장</h3><pre>inet_pton(AF_INET, "192.168.0.130", &amp;in);</pre><p>변환 결과를 써 넣을 칸의 주소 &amp;in을 넘깁니다. 두 값 사이의 &amp;는 비트 AND, 변수 앞의 &amp;는 주소입니다.</p></div>
+</div></div></div>
+</div></section>
+<section><div>
+<h2>이런 곳에서 만난다</h2>
+<div class="use">
+<div><h3>집 공유기</h3><pre>192.168.0.0/24</pre><p>휴대폰과 노트북이 같은 서브넷에 있어 서로 바로 통신합니다.</p></div>
+<div><h3>학교와 회사</h3><pre>10.0.1.0/24  강의실
+10.0.2.0/24  행정실</pre><p>부서별로 나눠 접근을 통제하고 브로드캐스트 범위를 줄입니다.</p></div>
+<div><h3>내 컴퓨터에서 확인</h3><pre>ip addr     리눅스
+ifconfig    macOS
+ipconfig    Windows</pre><p>내 IP 주소와 서브넷 마스크를 찾아보세요.</p></div>
+</div></div></section>
+</div>
+<div id="tc" class="sec" role="tabpanel" aria-labelledby="tab-c" hidden>
+<header><h1>암호는 되돌릴 수 있는지로 나뉜다</h1><nav aria-label="학습 단계"></nav></header>
+<main class="app"><div class="left"></div><div class="mem"></div></main>
+<section><div>
+<h2>C로 만든 작은 RSA</h2>
+<div class="real">
+<div><div class="top"><strong>rsa.c</strong><button data-copy="crsa">코드 복사</button></div><pre id="crsa">#include &lt;stdio.h&gt;
+
+/* base의 exp제곱을 mod로 나눈 나머지 */
+unsigned long powmod(unsigned long base, unsigned long exp,
+                     unsigned long mod) {
+    unsigned long r = 1;
+    base %= mod;
+    while (exp &gt; 0) {
+        if (exp &amp; 1) r = r * base % mod;
+        base = base * base % mod;
+        exp &gt;&gt;= 1;
+    }
+    return r;
+}
+
+int main(void) {
+    unsigned long n = 55, e = 3, d = 27;   /* p = 5, q = 11 */
+    unsigned long m = 9;
+
+    unsigned long c = powmod(m, e, n);     /* 공개키로 암호화 */
+    printf("cipher = %lu\n", c);
+    printf("plain  = %lu\n", powmod(c, d, n));  /* 개인키로 복호화 */
+    return 0;
+}</pre></div>
+<div><pre class="out">
+cipher = 14
+plain  = 9</pre><p style="margin-top:18px">9를 공개키로 잠그면 14, 개인키로 열면 다시 9. 위 RSA 단계에서 소수 5, 11을 고른 것과 같은 계산입니다.</p><p style="margin-top:12px;color:var(--sub)">원리를 보여 주는 코드입니다. 실제 서비스에서는 직접 만들지 말고 OpenSSL 같은 검증된 라이브러리를 쓰세요.</p></div>
+</div>
+</div></section><section><div>
+<h2>터미널에서 바로 해 보기</h2>
+<div class="use">
+<div><h3>해시</h3><pre>$ printf hello | sha256sum
+2cf24dba5fb0a30e26e83b2ac5b9
+e29e1b161e5c1fa7425e73043362
+938b9824</pre><p>두 종류 단계에 hello를 넣은 결과와 같습니다. 보기 좋게 줄을 나눴습니다.</p></div>
+<div><h3>대칭키</h3><pre>$ printf hello | openssl enc \
+  -aes-256-cbc -pbkdf2 -base64 \
+  -pass pass:key1
+U2FsdGVkX19+3RukKT+86bKAYTvH
+f+PsPkTRFf5nRxI=</pre><p>무작위 솔트가 들어가 실행할 때마다 결과가 달라집니다. 복호화하면 hello가 나옵니다.</p></div>
+<div><h3>HTTPS에서는</h3><pre>비대칭키  신원 확인, 키 교환
+대칭키    실제 데이터
+해시      변조 확인</pre><p>주소창의 https 하나에 세 가지가 모두 쓰입니다.</p></div>
+</div>
+</div></section>
+</div>
+<div id="tv" class="sec" role="tabpanel" aria-labelledby="tab-v" hidden>
+<header><h1>취약점 분석은 먼저 찾아서 고치는 일이다</h1><nav aria-label="학습 단계"></nav></header>
+<main class="app"><div class="left"></div><div class="mem"></div></main>
+<section><div>
+<h2>C 코드의 취약점을 도구로 찾은 결과</h2>
+<div class="real">
+<div><div class="top"><strong>overflow.c</strong><button data-copy="cov">코드 복사</button></div><pre id="cov">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int *p = a;
+
+    for (int i = 0; i &lt;= 4; i++)   /* 버그: i &lt; 4 여야 한다 */
+        printf("%d\n", p[i]);
+    return 0;
+}</pre></div>
+<div><pre class="out">
+$ gcc -g -fsanitize=address overflow.c
+$ ./a.out
+ERROR: AddressSanitizer:
+  stack-buffer-overflow
+READ of size 4
+  #0 main overflow.c:8
+[32, 48) 'a' (line 4)
+  &lt;== Memory access at offset 48
+      overflows this variable</pre><p style="margin-top:18px">실제 출력에서 핵심만 줄였습니다. a[4]는 없는 칸인데 읽으려 했고, 도구가 8번째 줄이라고 짚어 줍니다.</p><p style="margin-top:12px">포인터 탭의 배열 단계와 이어집니다. C는 배열 범위를 확인해 주지 않습니다.</p></div>
+</div>
+</div></section><section><div>
+<h2>결과를 읽을 때 만나는 말</h2>
+<div class="use">
+<div><h3>CVE</h3><pre>CVE-2021-44228</pre><p>공개된 취약점의 고유 번호입니다. 이 번호는 Log4j 취약점 Log4Shell입니다.</p></div>
+<div><h3>CVSS</h3><pre>0.1 ~ 3.9   낮음
+4.0 ~ 6.9   보통
+7.0 ~ 8.9   높음
+9.0 ~ 10.0  심각</pre><p>위험도 점수입니다. Log4Shell은 10.0점이었습니다.</p></div>
+<div><h3>오탐과 미탐</h3><pre>오탐  없는데 있다고 함
+미탐  있는데 못 찾음</pre><p>그래서 도구 결과는 사람이 한 번 더 확인합니다.</p></div>
+</div>
+</div></section>
+</div>
+<div id="th" class="sec" role="tabpanel" aria-labelledby="tab-h" hidden>
+<header><h1>공격을 알아야 막을 수 있다</h1><nav aria-label="학습 단계"></nav></header>
+<main class="app"><div class="left"></div><div class="mem"></div></main>
+<section><div>
+<h2>연습은 허락된 곳에서만</h2>
+<div class="use">
+<div><h3>실습용 환경</h3><pre>DVWA
+OWASP WebGoat</pre><p>일부러 취약하게 만든 웹사이트입니다. 내 컴퓨터에 설치해 연습합니다.</p></div>
+<div><h3>문제 풀이 사이트</h3><pre>Dreamhack
+picoCTF
+OverTheWire</pre><p>해킹 문제를 합법적으로 풀 수 있습니다. Dreamhack은 한국어입니다.</p></div>
+<div><h3>법</h3><pre>정보통신망법 제48조</pre><p>권한 없이 침입하면 5년 이하 징역 또는 5천만 원 이하 벌금을 받을 수 있습니다. 호기심이어도 마찬가지입니다.</p></div>
+</div>
+</div></section><section><div>
+<h2>당했다면 이렇게</h2>
+<div class="use">
+<div><h3>연결 끊기</h3><p>와이파이와 랜선을 끊어 더 퍼지지 않게 합니다.</p></div>
+<div><h3>비밀번호 바꾸기</h3><p>감염되지 않은 다른 기기에서 바꾸고 2단계 인증을 켭니다.</p></div>
+<div><h3>신고하기</h3><p>한국인터넷진흥원(KISA) 118에 상담하고, 돈을 잃었다면 경찰 112와 은행에 바로 알립니다.</p></div>
+</div>
+</div></section>
+</div>
+<script>
+// 암호 · 분석 도구 · 해킹 유형 탭
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const enc=new TextEncoder(),dec=new TextDecoder(),hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+// SHA-256 (FIPS 180-4)
+const sha=t=>{const m=enc.encode(t),H=[],K=[],fr=x=>(x-Math.floor(x))*2**32|0;
+ for(let n=2;K.length<64;n++){let p=1;for(let i=2;i*i<=n;i++)if(n%i==0)p=0;if(p){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}}
+ const L=(m.length+72>>6)*64,b=new Uint8Array(L),v=new DataView(b.buffer),w=[],R=(x,n)=>x>>>n|x<<32-n;b.set(m);b[m.length]=128;v.setUint32(L-4,m.length*8);
+ for(let o=0;o<L;o+=64){let [A,B,C,D,E,F,G,I]=H;for(let i=0;i<64;i++){
+  if(i<16)w[i]=v.getInt32(o+i*4);else{const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(R(x,7)^R(x,18)^x>>>3)+w[i-7]+(R(y,17)^R(y,19)^y>>>10)|0}
+  const s=I+(R(E,6)^R(E,11)^R(E,25))+(E&F^~E&G)+K[i]+w[i]|0,u=(R(A,2)^R(A,13)^R(A,22))+(A&B^A&C^B&C)|0;I=G;G=F;F=E;E=D+s|0;D=C;C=B;B=A;A=s+u|0}
+  [A,B,C,D,E,F,G,I].forEach((x,i)=>H[i]=H[i]+x|0)}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')};
+window.sha256=sha;
+const xor=(b,k)=>b.map(x=>x^k),show=b=>dec.decode(b).replace(/[\x00-\x1f\x7f\ufffd]/g,'·');
+const pw=(b,e,m)=>{let r=1;for(;e--;)r=r*b%m;return r};
+const RSA={5:[5,11,55,40,3,27],3:[3,11,33,20,3,7],7:[7,13,91,72,5,29]};
+// 살펴보기 단계의 항목: [이름, 묶음, 한 줄 설명, [[항목, 내용]...], 예시]
+const ALG=[
+['MD5','단방향','128비트 해시. 오래전에 깨졌습니다.','',[['상태','사용 금지'],['이유','같은 해시가 나오는 두 입력을 쉽게 만들 수 있음']]],
+['SHA-256','단방향','가장 널리 쓰는 256비트 해시입니다.','',[['상태','안전'],['쓰는 곳','파일 무결성, 전자서명, 블록체인']]],
+['SHA-3','단방향','SHA-2와 구조가 다른 해시 표준입니다.','',[['상태','안전'],['쓰는 곳','SHA-2의 대안']]],
+['bcrypt','단방향','일부러 느리게 만든 비밀번호 전용 해시입니다.','',[['상태','안전'],['쓰는 곳','비밀번호 저장'],['비슷한 것','Argon2, scrypt']]],
+['DES','대칭키','56비트 키를 쓰는 옛 표준입니다.','',[['상태','사용 금지'],['이유','키가 짧아 전부 대입해 볼 수 있음']]],
+['AES','대칭키','현재 대칭키의 표준. 128, 192, 256비트 키를 씁니다.','',[['상태','안전'],['쓰는 곳','HTTPS, 와이파이, 디스크 암호화']]],
+['ChaCha20','대칭키','AES 전용 회로가 없는 기기에서도 빠릅니다.','',[['상태','안전'],['쓰는 곳','HTTPS, 메신저, VPN']]],
+['SEED·ARIA','대칭키','국내에서 개발한 블록 암호입니다.','',[['상태','안전'],['쓰는 곳','국내 금융, 공공기관']]],
+['RSA','비대칭키','큰 수의 소인수분해가 어렵다는 점을 이용합니다.','',[['상태','2048비트 이상이면 안전'],['쓰는 곳','인증서, 전자서명']]],
+['ECC','비대칭키','타원곡선을 이용해 짧은 키로 같은 강도를 냅니다.','',[['상태','안전'],['비교','ECC 256비트 ≈ RSA 3072비트'],['쓰는 곳','ECDSA 서명, 모바일']]],
+['Diffie-Hellman','비대칭키','도청되는 통로에서도 둘만의 비밀키를 만듭니다.','',[['상태','2048비트 이상이면 안전'],['쓰는 곳','HTTPS의 키 교환']]],
+['ML-KEM','비대칭키','양자컴퓨터에 대비한 새 키 교환 표준입니다.','',[['상태','2024년 표준화'],['이유','충분히 큰 양자컴퓨터는 RSA와 ECC를 풀 수 있음']]]];
+// 항목: [이름, 묶음, 설명, 태그, [[항목, 내용]...], 명령 또는 코드, 출력]
+// 태그: w Windows, m macOS, l Linux, a Android, i iOS, o IoT / f 무료, p 유료 / C 유출, I 변조·장악, A 중단
+const CLI=[
+['nmap','네트워크 스캔','열린 포트와 실행 중인 서비스를 찾습니다.','wmlf',[['찾는 것','불필요하게 열린 포트']],'nmap -sV 127.0.0.1','PORT     STATE SERVICE VERSION\n22/tcp   open  ssh     OpenSSH\n3306/tcp open  mysql   MySQL'],
+['Masscan','네트워크 스캔','아주 넓은 범위의 포트를 빠르게 훑습니다.','wmlf',[['nmap과 차이','빠르지만 정보는 적음'],['이럴 때','대규모 사내망 점검']]],
+['Ncat','네트워크 스캔','포트 하나에 직접 연결해 응답을 봅니다.','wmlf',[['찾는 것','방화벽이 제대로 막는지']],'ncat -v 127.0.0.1 22'],
+['tcpdump','패킷 분석','오가는 패킷을 터미널에서 봅니다.','mlf',[['찾는 것','암호화되지 않은 통신'],['macOS','기본으로 설치됨']],'sudo tcpdump -i any port 80'],
+['TShark','패킷 분석','Wireshark의 명령어 버전입니다.','wmlf',[['이럴 때','화면 없는 서버에서 분석']],'tshark -r capture.pcap'],
+['Nikto','웹','웹 서버의 위험한 설정과 오래된 버전을 찾습니다.','wmlf',[['찾는 것','노출된 파일, 빠진 보안 헤더']],'nikto -h http://localhost:8080'],
+['Nuclei','웹','알려진 취약점 목록을 템플릿으로 검사합니다.','wmlf',[['찾는 것','CVE로 등록된 취약점']],'nuclei -u http://localhost:8080'],
+['ffuf','웹','링크에 없는 숨은 페이지를 찾습니다.','wmlf',[['찾는 것','지우지 않은 관리자, 백업 페이지']]],
+['testssl.sh','웹','HTTPS 설정이 안전한지 검사합니다.','mlf',[['찾는 것','오래된 TLS 버전, 약한 암호']],'./testssl.sh localhost:443'],
+['Lynis','운영체제 점검','보안 설정을 점검해 고칠 점을 알려 줍니다.','mlf',[['찾는 것','약한 권한과 설정']],'sudo lynis audit system'],
+['OpenSCAP','운영체제 점검','정해진 보안 기준을 지키는지 검사합니다.','lf',[['이럴 때','기업 서버의 기준 준수 확인']]],
+['HardeningKitty','운영체제 점검','Windows 보안 설정을 기준과 비교합니다.','wf',[['실행 환경','PowerShell'],['찾는 것','약한 Windows 정책']],],
+['osquery','운영체제 점검','컴퓨터 상태를 SQL로 조회합니다.','wmlf',[['찾는 것','낯선 프로세스, 시작 프로그램']],'osqueryi "SELECT pid, name FROM processes;"'],
+['rkhunter','악성코드 탐지','루트킷의 흔적을 찾습니다.','lf',[['찾는 것','바뀐 시스템 명령, 숨은 파일']],'sudo rkhunter --check'],
+['ClamAV','악성코드 탐지','오픈소스 백신입니다.','wmlf',[['이럴 때','메일, 파일 서버 검사']],'clamscan -r ./Downloads'],
+['YARA','악성코드 탐지','규칙을 적어 비슷한 악성코드를 골라냅니다.','wmlf',[['이럴 때','악성코드 분류']],'yara rules.yar sample.bin'],
+['Trivy','라이브러리·컨테이너','컨테이너와 라이브러리의 알려진 취약점을 찾습니다.','wmlf',[['찾는 것','업데이트가 필요한 패키지']],'trivy fs .'],
+['OSV-Scanner','라이브러리·컨테이너','프로젝트가 쓰는 라이브러리를 취약점 목록과 비교합니다.','wmlf',[['찾는 것','취약한 버전의 라이브러리']]],
+['Gitleaks','라이브러리·컨테이너','Git 기록에 실수로 올린 비밀번호와 키를 찾습니다.','wmlf',[['찾는 것','API 키, 토큰']]],
+['Cppcheck','C 소스 코드','실행하지 않고 소스 코드만 읽어 검사합니다.','wmlf',[['방식','정적 분석'],['찾는 것','배열 범위 초과, 널 포인터']],'cppcheck --enable=warning main.c'],
+['Clang-Tidy','C 소스 코드','컴파일러처럼 코드를 이해하며 검사합니다.','wmlf',[['방식','정적 분석'],['찾는 것','버그와 나쁜 습관']],'clang-tidy main.c --'],
+['Flawfinder','C 소스 코드','위험한 함수를 쓴 곳을 찾아 줍니다.','wmlf',[['방식','정적 분석'],['찾는 것','gets, strcpy 등']],'flawfinder main.c'],
+['Valgrind','C 실행 검사','프로그램을 실행하며 메모리 사용을 감시합니다.','lf',[['방식','동적 분석'],['찾는 것','메모리 누수, 해제 후 사용']],'valgrind --leak-check=full ./main'],
+['ASan','C 실행 검사','컴파일 옵션 하나로 메모리 오류를 잡습니다.','wmlf',[['방식','동적 분석'],['찾는 것','버퍼 오버플로']],'gcc -g -fsanitize=address main.c'],
+['GDB','C 실행 검사','한 줄씩 실행하며 변수와 메모리를 들여다봅니다.','wlf',[['방식','디버깅'],['macOS에서는','LLDB를 주로 씀']],'gdb ./main'],
+['AFL++','C 실행 검사','이상한 입력을 끝없이 만들어 넣어 봅니다.','mlf',[['방식','퍼징'],['찾는 것','비정상 종료를 일으키는 입력']]],
+['radare2','실행 파일·포렌식','터미널에서 기계어를 분석합니다.','wmlf',[['이럴 때','소스가 없는 프로그램 분석']]],
+['Binwalk','실행 파일·포렌식','공유기 등의 펌웨어를 풀어 봅니다.','mlf',[['이럴 때','IoT 기기 점검']]],
+['Volatility 3','실행 파일·포렌식','메모리를 통째로 저장한 파일을 분석합니다.','wmlf',[['찾는 것','파일로 남지 않는 악성코드']]]];
+const GUI=[
+['Wireshark','네트워크','패킷을 계층별로 펼쳐 보여 줍니다.','wmlf',[['이럴 때','통신 내용이 암호화됐는지 확인'],['배울 것','TCP/IP 구조']]],
+['Zenmap','네트워크','nmap을 화면으로 다루는 프로그램입니다.','wmlf',[['이럴 때','스캔 결과를 그림으로 보기']]],
+['NetworkMiner','네트워크','패킷 기록에서 파일과 접속 정보를 뽑아냅니다.','wfp',[['이럴 때','사고 후 통신 기록 조사']]],
+['Burp Suite','웹','브라우저와 서버 사이에서 요청을 잡아 고쳐 봅니다.','wmlfp',[['이럴 때','웹 요청을 하나씩 시험']]],
+['ZAP','웹','웹 취약점을 자동으로 찾습니다.','wmlf',[['이럴 때','내가 만든 웹사이트 첫 점검']]],
+['Acunetix','웹','기업용 웹 취약점 자동 스캐너입니다.','wmlp',[['이럴 때','여러 사이트를 정기 점검']]],
+['Nessus','종합 스캐너','서버의 알려진 취약점을 한꺼번에 검사합니다.','wmlfp',[['이럴 때','회사 서버 정기 점검'],['무료판','대상 수 제한']]],
+['OpenVAS','종합 스캐너','Nessus와 비슷한 오픈소스 스캐너입니다.','lf',[['이럴 때','비용 없이 서버 점검']]],
+['InsightVM','종합 스캐너','취약점에 우선순위를 매겨 관리합니다.','wlp',[['이럴 때','서버가 많은 기업']]],
+['Autoruns','운영체제 점검','켜질 때 자동 실행되는 것을 모두 보여 줍니다.','wf',[['만든 곳','Microsoft Sysinternals'],['찾는 것','몰래 등록된 프로그램']]],
+['Process Explorer','운영체제 점검','작업 관리자보다 자세히 프로세스를 봅니다.','wf',[['만든 곳','Microsoft Sysinternals'],['찾는 것','수상한 프로세스와 부모 관계']]],
+['Process Monitor','운영체제 점검','프로그램이 건드리는 파일과 레지스트리를 기록합니다.','wf',[['만든 곳','Microsoft Sysinternals']]],
+['PingCastle','운영체제 점검','회사 Windows 계정 서버(AD)의 약점을 점수로 보여 줍니다.','wfp',[['이럴 때','Active Directory 점검']]],
+['KnockKnock','운영체제 점검','macOS에 자동 실행으로 등록된 것을 찾습니다.','mf',[['만든 곳','Objective-See'],['Windows에서는','Autoruns']]],
+['LuLu','운영체제 점검','밖으로 나가는 연결을 물어보고 막는 방화벽입니다.','mf',[['만든 곳','Objective-See']]],
+['Ghidra','실행 파일 분석','실행 파일을 C와 비슷한 코드로 되돌려 보여 줍니다.','wmlf',[['만든 곳','미국 국가안보국(NSA)'],['이럴 때','악성코드 분석']]],
+['IDA','실행 파일 분석','업계에서 오래 쓴 역공학 프로그램입니다.','wmlfp',[['이럴 때','전문 분석']]],
+['Binary Ninja','실행 파일 분석','화면이 깔끔하고 자동화하기 좋은 분석기입니다.','wmlfp',[['이럴 때','스크립트로 반복 분석']]],
+['x64dbg','실행 파일 분석','Windows 프로그램을 멈춰 가며 분석하는 디버거입니다.','wf',[['Linux에서는','GDB']]],
+['WinDbg','실행 파일 분석','Windows 커널과 블루스크린까지 분석합니다.','wf',[['만든 곳','Microsoft']]],
+['Hopper','실행 파일 분석','macOS와 Linux용 역공학 프로그램입니다.','mlp',[['이럴 때','macOS 앱 분석']]],
+['Autopsy','포렌식','디스크에서 지운 파일과 사용 흔적을 찾습니다.','wmlf',[['이럴 때','침해 사고 조사']]],
+['FTK Imager','포렌식','디스크와 메모리를 증거로 복사합니다.','wf',[['이럴 때','조사 전 원본 보존']]],
+['MobSF','모바일 앱','앱 파일을 올리면 자동으로 점검합니다.','wmlf',[['점검 대상','Android, iOS 앱'],['화면','웹 브라우저']]],
+['JADX','모바일 앱','Android 앱을 Java 코드로 되돌려 보여 줍니다.','wmlf',[['점검 대상','Android 앱']]]];
+const ATK=[
+['피싱','사람을 속임','가짜 메일이나 사이트로 정보를 입력하게 합니다.','C',[['막는 법','링크 대신 주소 직접 입력, 2단계 인증']]],
+['스피어 피싱','사람을 속임','특정한 사람을 조사해 맞춤으로 속입니다.','CI',[['피싱과 차이','대상이 정해져 있음'],['막는 법','첨부 파일은 보낸 사람에게 확인']]],
+['스미싱','사람을 속임','문자 링크로 악성 앱이나 가짜 사이트에 보냅니다.','CI',[['예','택배, 청첩장, 과태료 사칭'],['막는 법','문자 링크 누르지 않기']]],
+['보이스피싱','사람을 속임','전화로 기관이나 가족을 사칭합니다.','C',[['막는 법','끊고 공식 번호로 다시 전화']]],
+['큐싱','사람을 속임','QR 코드에 가짜 사이트를 숨깁니다.','C',[['막는 법','열기 전에 주소 확인']]],
+['사회공학','사람을 속임','직원이나 지인을 사칭해 비밀을 알아냅니다.','CI',[['예','“전산팀인데 비밀번호 좀요”'],['막는 법','다른 연락 수단으로 본인 확인']]],
+['SQL 인젝션','웹','입력칸에 SQL 조각을 넣어 데이터베이스를 속입니다.','CI',[['원인','입력을 쿼리에 그대로 이어 붙임'],['막는 법','준비된 쿼리']]],
+['명령어 삽입','웹','입력이 서버의 터미널 명령으로 실행됩니다.','CIA',[['원인','입력을 system()에 그대로 전달'],['막는 법','외부 명령 대신 라이브러리 사용']]],
+['XSS','웹','스크립트를 심어 다른 사람의 브라우저에서 실행합니다.','CI',[['종류','저장형, 반사형, DOM 기반'],['막는 법','출력할 때 이스케이프, CSP']]],
+['CSRF','웹','로그인된 사용자가 모르는 새 요청을 보내게 합니다.','I',[['원인','요청의 출처를 확인하지 않음'],['막는 법','CSRF 토큰, SameSite 쿠키']]],
+['SSRF','웹','서버가 대신 내부망에 접속하게 만듭니다.','C',[['원인','사용자가 준 주소로 서버가 접속'],['막는 법','접속 허용 목록']]],
+['접근 통제 실패','웹','주소의 번호만 바꿔 남의 정보를 봅니다.','CI',[['예','/order/101 을 /order/102 로'],['막는 법','요청마다 주인인지 확인']]],
+['경로 탐색','웹','../ 로 폴더를 벗어나 다른 파일을 읽습니다.','C',[['막는 법','파일 이름을 목록에서만 고르기']]],
+['악성 파일 업로드','웹','사진 대신 실행되는 파일을 올려 서버를 조종합니다.','CIA',[['다른 이름','웹셸 업로드'],['막는 법','종류 검사, 실행 안 되는 곳에 저장']]],
+['스니핑','네트워크','지나가는 패킷을 엿봅니다.','C',[['원인','암호화되지 않은 통신'],['막는 법','HTTPS, VPN']]],
+['ARP 스푸핑','네트워크','같은 서브넷에서 공유기인 척합니다.','CI',[['관련 개념','서브넷 탭의 “통신”'],['막는 법','스위치의 ARP 검사 기능']]],
+['DNS 스푸핑','네트워크','맞는 주소를 쳐도 가짜 사이트로 보냅니다.','CI',[['막는 법','DNSSEC, 인증서 확인']]],
+['중간자 공격','네트워크','둘 사이에 끼어들어 내용을 보거나 바꿉니다.','CI',[['막는 법','HTTPS, 인증서 경고 무시하지 않기']]],
+['가짜 와이파이','네트워크','카페 와이파이와 같은 이름으로 접속을 유도합니다.','C',[['다른 이름','이블 트윈'],['막는 법','중요한 일은 모바일 데이터로']]],
+['세션 하이재킹','네트워크','로그인 상태를 나타내는 쿠키를 훔칩니다.','CI',[['막는 법','HTTPS, HttpOnly 쿠키']]],
+['대역폭 DDoS','서비스 마비','많은 기기로 회선을 가득 채웁니다.','A',[['예','UDP 플러드, DNS 증폭'],['막는 법','CDN, 트래픽 차단 서비스']]],
+['SYN 플러드','서비스 마비','연결 요청만 보내고 끝맺지 않아 자리를 채웁니다.','A',[['노리는 것','TCP 연결 과정'],['막는 법','SYN 쿠키']]],
+['슬로우 공격','서비스 마비','아주 느리게 요청해 서버를 붙잡아 둡니다.','A',[['예','Slowloris'],['막는 법','응답 제한 시간 설정']]],
+['스택 오버플로','C 메모리','배열보다 긴 입력으로 옆 메모리를 덮어씁니다.','IA',[['막는 법','fgets, 길이 검사']],'\tchar buf[8];\ngets(buf);      // 길이 확인 없음'],
+['힙 오버플로','C 메모리','malloc으로 받은 칸을 넘어 씁니다.','IA',[['막는 법','크기를 정확히 계산']],'\tchar *p = malloc(8);\nstrcpy(p, "too long text");'],
+['해제 후 사용','C 메모리','free한 주소를 다시 씁니다.','CIA',[['다른 이름','Use-After-Free'],['막는 법','free 뒤에 NULL 넣기']],'\tfree(p);\n*p = 10;        // 이미 반납한 칸'],
+['포맷 스트링','C 메모리','입력을 printf의 형식으로 써서 메모리가 드러납니다.','CI',[['막는 법','printf("%s", s)']],'\tprintf(s);      // s가 "%x %x"라면?'],
+['정수 오버플로','C 메모리','수가 너무 커져 작은 값으로 돌아갑니다.','IA',[['막는 법','곱하기 전에 범위 확인']],'\tunsigned n = 1073741825;  // 2^30 + 1\nmalloc(n * 4u);           // 4바이트만 할당'],
+['경쟁 상태','C 메모리','확인과 사용 사이의 짧은 틈을 노립니다.','I',[['예','파일을 확인한 직후 바꿔치기'],['막는 법','확인과 사용을 한 번에 처리']]],
+['무차별 대입','비밀번호·인증','가능한 조합을 전부 넣어 봅니다.','C',[['막는 법','긴 비밀번호, 시도 횟수 제한']]],
+['사전 공격','비밀번호·인증','자주 쓰는 비밀번호 목록을 넣어 봅니다.','C',[['막는 법','흔한 단어 쓰지 않기']]],
+['패스워드 스프레이','비밀번호·인증','흔한 비밀번호 하나를 많은 계정에 넣어 봅니다.','C',[['이유','계정 잠금을 피하려고'],['막는 법','2단계 인증']]],
+['크리덴셜 스터핑','비밀번호·인증','유출된 계정을 다른 사이트에 넣어 봅니다.','C',[['막는 법','사이트마다 다른 비밀번호']]],
+['레인보우 테이블','비밀번호·인증','미리 계산한 해시 표로 비밀번호를 찾습니다.','C',[['막는 법','솔트'],['관련 개념','암호 탭의 “해시”']]],
+['MFA 피로 공격','비밀번호·인증','승인 알림을 계속 보내 실수로 누르게 합니다.','CI',[['막는 법','숫자 맞추기 방식, 패스키']]],
+['권한 상승','침투·장악','일반 계정에서 관리자 권한을 얻습니다.','CIA',[['막는 법','업데이트, 최소 권한']]],
+['제로데이','침투·장악','아직 패치가 없는 취약점을 이용합니다.','CIA',[['막는 법','여러 겹의 방어, 이상 행동 탐지']]],
+['공급망 공격','침투·장악','믿고 쓰는 프로그램이나 라이브러리에 악성코드를 심습니다.','CIA',[['사례','SolarWinds (2020), XZ Utils (2024)'],['막는 법','의존성 점검, 서명 확인']]]];
+const MAL=[
+['파일 바이러스','퍼지는 방식','다른 파일에 붙어 있다가 그 파일을 실행하면 퍼집니다.','w',[['스스로 퍼지나','아니요, 실행이 필요'],['사례','CIH (1998)'],['막는 법','백신, 출처 모를 파일 실행 금지']]],
+['매크로 바이러스','퍼지는 방식','문서의 매크로 기능에 숨어 있습니다.','wm',[['사례','Melissa (1999)'],['막는 법','받은 문서의 매크로 켜지 않기']]],
+['웜','퍼지는 방식','혼자서 네트워크를 타고 퍼집니다.','wlo',[['스스로 퍼지나','예'],['사례','모리스 웜 (1988)'],['막는 법','보안 업데이트, 방화벽']]],
+['트로이 목마','퍼지는 방식','정상 프로그램인 척 설치하게 합니다.','wmla',[['스스로 퍼지나','아니요'],['막는 법','공식 사이트에서만 설치']]],
+['드로퍼','퍼지는 방식','먼저 들어와 다른 악성코드를 설치합니다.','wa',[['사례','Emotet'],['막는 법','첨부 파일 주의, 행위 탐지']]],
+['랜섬웨어','돈을 노림','파일을 암호화하고 돈을 요구합니다.','wml',[['사례','WannaCry (2017)'],['쓰는 기술','대칭키와 비대칭키 암호'],['막는 법','따로 떼어 둔 백업']]],
+['뱅킹 악성코드','돈을 노림','가짜 은행 화면을 띄우거나 이체를 가로챕니다.','wa',[['사례','Zeus (Windows), Anubis (Android)'],['막는 법','공식 앱 장터만 이용']]],
+['크립토재킹','돈을 노림','남의 컴퓨터로 몰래 암호화폐를 캡니다.','wmlo',[['증상','느려지고 뜨거워짐'],['사례','Coinhive (웹 채굴)']]],
+['애드웨어','돈을 노림','원치 않는 광고를 계속 띄웁니다.','wma',[['사례','Fireball (2017)'],['막는 법','설치할 때 추가 항목 확인']]],
+['인포스틸러','정보를 훔침','브라우저에 저장된 비밀번호와 쿠키를 훔칩니다.','wm',[['사례','RedLine (Windows), Atomic (macOS)'],['막는 법','비밀번호 관리자, 불법 프로그램 금지']]],
+['키로거','정보를 훔침','누르는 키를 모두 기록합니다.','wmla',[['종류','프로그램형, USB 장치형'],['막는 법','2단계 인증']]],
+['스파이웨어','정보를 훔침','위치, 대화, 카메라를 몰래 엿봅니다.','wmai',[['사례','Pegasus (iOS, Android)'],['막는 법','업데이트, 앱 권한 점검']]],
+['RAT','숨어서 조종','원격으로 화면과 파일을 마음대로 다룹니다.','wmla',[['뜻','Remote Access Trojan'],['사례','njRAT']]],
+['백도어','숨어서 조종','인증을 건너뛰는 비밀 문을 만듭니다.','wmlo',[['사례','XZ Utils (2024, Linux)'],['막는 법','무결성 확인']]],
+['루트킷','숨어서 조종','운영체제 깊이 숨어 다른 악성코드를 감춥니다.','wl',[['사례','Sony BMG 음악 CD (2005)'],['막는 법','보안 부팅, 운영체제 재설치']]],
+['부트킷','숨어서 조종','운영체제보다 먼저 실행됩니다.','w',[['사례','BlackLotus (2023)'],['막는 법','보안 부팅과 펌웨어 업데이트']]],
+['봇넷','숨어서 조종','감염된 기기를 모아 한꺼번에 조종합니다.','wloa',[['사례','Mirai (2016, IP 카메라 등)'],['막는 법','기기의 초기 비밀번호 변경']]],
+['파일리스','숨어서 조종','파일 없이 메모리에서만 움직입니다.','wl',[['쓰는 것','PowerShell 등 원래 있던 도구'],['막는 법','행위 탐지, 스크립트 제한']]],
+['와이퍼','망가뜨림','데이터를 지워 복구할 수 없게 합니다.','wl',[['사례','3·20 전산 대란 (2013)'],['랜섬웨어와 차이','돈보다 파괴가 목적']]],
+['논리 폭탄','망가뜨림','정해진 날짜나 조건이 되면 작동합니다.','wl',[['자주 심는 사람','내부자'],['막는 법','코드 검토']]]];
+const HK=[
+['Kali Linux','종합','보안 도구를 미리 모아 둔 리눅스입니다.','lf',[['정당한 용도','모의해킹, 실습']]],
+['Parrot OS','종합','Kali보다 가볍고 일상용으로도 쓰는 보안 리눅스입니다.','lf',[['정당한 용도','모의해킹, 실습']]],
+['Metasploit','종합','알려진 취약점이 실제로 뚫리는지 검증합니다.','wmlfp',[['정당한 용도','패치가 됐는지 확인'],['방어','보안 업데이트']]],
+['Cobalt Strike','종합','침투 후 행동을 흉내 내는 훈련 도구입니다. 불법 복제판이 자주 악용됩니다.','wmlp',[['정당한 용도','기업 모의 침투 훈련'],['방어','이상 통신 탐지']]],
+['Shodan','정보 수집','인터넷에 연결된 기기를 찾는 검색 엔진입니다.','wmlfp',[['정당한 용도','우리 회사 기기가 노출됐는지 확인'],['방어','불필요한 외부 공개 차단'],['화면','웹 브라우저']]],
+['theHarvester','정보 수집','공개된 이메일과 하위 도메인을 모읍니다.','wmlf',[['정당한 용도','외부에 드러난 정보 점검'],['방어','공개 정보 줄이기']]],
+['Maltego','정보 수집','사람, 도메인, 회사의 관계를 그림으로 잇습니다.','wmlfp',[['정당한 용도','사고 조사'],['방어','공개 정보 줄이기']]],
+['sqlmap','웹','SQL 인젝션이 되는지 자동으로 검사합니다.','wmlf',[['정당한 용도','내 웹사이트 점검'],['방어','준비된 쿼리']]],
+['BeEF','웹','XSS가 어디까지 위험한지 보여 줍니다.','mlf',[['정당한 용도','XSS 피해 시연'],['방어','이스케이프, CSP']]],
+['John the Ripper','비밀번호','해시된 비밀번호를 추측해 맞혀 봅니다.','wmlfp',[['정당한 용도','약한 비밀번호 찾기'],['방어','긴 비밀번호, bcrypt와 솔트']]],
+['Hashcat','비밀번호','그래픽카드로 해시를 빠르게 대입합니다.','wmlf',[['정당한 용도','비밀번호 정책 점검'],['방어','Argon2처럼 느린 해시']]],
+['Hydra','비밀번호','로그인 화면에 비밀번호를 반복해서 넣어 봅니다.','mlf',[['정당한 용도','로그인 제한이 되는지 확인'],['방어','시도 횟수 제한, 2단계 인증']]],
+['Aircrack-ng','무선','와이파이의 암호 강도를 점검합니다.','wmlf',[['정당한 용도','내 공유기 점검'],['가장 잘 되는 곳','Linux'],['방어','WPA3, 긴 암호']]],
+['Kismet','무선','주변 무선 기기를 듣기만 하며 찾습니다.','mlf',[['정당한 용도','몰래 설치된 공유기 찾기'],['방어','무선망 정기 점검']]],
+['Bettercap','네트워크','중간자 공격이 통하는지 시험합니다.','wmlf',[['정당한 용도','사내망 점검'],['방어','HTTPS, 스위치 보안 기능']]],
+['Ettercap','네트워크','ARP 스푸핑을 시험하는 오래된 도구입니다.','mlf',[['정당한 용도','수업, 사내망 점검'],['방어','ARP 검사 기능']]],
+['Responder','네트워크','Windows가 이름을 찾는 방식의 약점을 시험합니다.','lf',[['정당한 용도','사내 Windows망 점검'],['방어','LLMNR, NBT-NS 끄기']]],
+['Mimikatz','Windows 전용 표적','Windows 메모리에 남은 로그인 정보를 보여 줍니다.','wf',[['정당한 용도','계정 보호가 되는지 확인'],['방어','Credential Guard, 관리자 계정 분리']]],
+['BloodHound','Windows 전용 표적','회사 계정망에서 관리자까지 가는 길을 그립니다.','wmlfp',[['정당한 용도','위험한 권한 관계 정리'],['방어','불필요한 권한 제거']]],
+['Impacket','Windows 전용 표적','Windows 통신 규약을 다루는 파이썬 모음입니다.','wmlf',[['정당한 용도','사내망 모의 침투'],['방어','SMB 서명, 오래된 인증 끄기']]],
+['Gophish','사람 대상','직원에게 가짜 피싱 메일을 보내 훈련합니다.','wmlf',[['정당한 용도','사내 피싱 대응 훈련'],['방어','신고 문화, 2단계 인증']]],
+['SET','사람 대상','사회공학 공격을 모아 시험하는 도구입니다.','mlf',[['뜻','Social-Engineer Toolkit'],['정당한 용도','보안 교육'],['방어','본인 확인 절차']]],
+['Flipper Zero','휴대용 기기','출입카드, 리모컨 등의 무선 신호를 읽어 봅니다.','wmlaip',[['정당한 용도','내 카드와 리모컨의 안전성 확인'],['방어','암호화된 출입카드']]],
+['USB Rubber Ducky','휴대용 기기','USB 메모리처럼 생겼지만 키보드로 동작합니다.','wmlp',[['정당한 용도','USB 정책 점검'],['방어','모르는 USB 꽂지 않기, 화면 잠금']]],
+['WiFi Pineapple','휴대용 기기','가짜 와이파이에 접속하는지 시험합니다.','wmlp',[['정당한 용도','사내 무선 점검'],['방어','자동 연결 끄기']]]];
+// 운영체제별 점검: 설명, 표, [[점검, 명령 또는 메뉴, 볼 것]...]
+const OSV={
+w:['Windows','관리 도구는 PowerShell이 중심입니다.',[['관리자','Administrator, SYSTEM'],['로그 위치','이벤트 뷰어'],['기본 보호','Defender, UAC, BitLocker'],['추천 도구','Autoruns, Process Explorer']],[['업데이트','Get-HotFix','최근 설치 날짜'],['열린 포트','netstat -ano','LISTENING 상태'],['방화벽','Get-NetFirewallProfile','Enabled가 True인지'],['백신','Get-MpComputerStatus','실시간 보호가 켜졌는지'],['관리자 계정','net localgroup administrators','모르는 계정'],['디스크 암호화','manage-bde -status','BitLocker 보호 상태']]],
+l:['Linux','서버에 많이 쓰여 원격 접속 점검이 중요합니다.',[['관리자','root'],['로그 위치','journalctl, /var/log'],['기본 보호','파일 권한, AppArmor나 SELinux'],['추천 도구','Lynis, rkhunter']],[['업데이트','apt list --upgradable','남은 업데이트 (Ubuntu, Debian)'],['열린 포트','sudo ss -tulpn','0.0.0.0으로 열린 것'],['방화벽','sudo ufw status','active인지 (Ubuntu)'],['관리자 계정',"awk -F: '$3==0' /etc/passwd",'root 말고 더 있는지'],['위험한 권한','find / -perm -4000 -type f 2>/dev/null','낯선 SUID 파일'],['로그인 기록','last','모르는 접속']]],
+m:['macOS','서명되지 않은 앱을 막는 장치가 여러 겹입니다.',[['관리자','관리자 계정, root'],['로그 위치','콘솔 앱'],['기본 보호','Gatekeeper, SIP, XProtect'],['추천 도구','KnockKnock, LuLu']],[['업데이트','softwareupdate -l','남은 업데이트'],['열린 포트','lsof -nP -iTCP -sTCP:LISTEN','모르는 프로그램'],['앱 서명 검사','spctl --status','assessments enabled'],['시스템 보호','csrutil status','enabled'],['디스크 암호화','fdesetup status','FileVault is On'],['방화벽','설정 > 네트워크 > 방화벽','켜짐']]],
+a:['Android','제조사마다 메뉴 이름과 업데이트 시기가 다릅니다.',[['관리자','없음 (루팅하면 root)'],['앱 설치 파일','APK'],['기본 보호','앱 샌드박스, Play 프로텍트'],['추천 도구','MobSF, JADX']],[['업데이트','설정 > 휴대전화 정보','보안 패치 날짜'],['출처를 알 수 없는 앱','설정에서 “알 수 없는 앱 설치” 검색','모두 꺼짐'],['접근성 권한','설정 > 접근성','모르는 앱이 켜져 있는지'],['Play 프로텍트','Play 스토어 > 프로필','검사 켜짐'],['USB 디버깅','설정 > 개발자 옵션','꺼짐']]],
+i:['iOS','앱 설치와 권한을 Apple이 강하게 제한합니다.',[['관리자','없음 (탈옥하면 root)'],['앱 설치 파일','IPA'],['기본 보호','코드 서명, 앱 샌드박스'],['추천 도구','MobSF']],[['업데이트','설정 > 일반 > 소프트웨어 업데이트','최신 버전'],['구성 프로파일','설정 > 일반 > VPN 및 기기 관리','모르는 프로파일'],['앱 활동','설정 > 개인정보 보호 및 보안','앱 개인정보 보호 리포트'],['공유 상태','같은 메뉴의 안전 점검','누구와 무엇을 공유하는지'],['차단 모드','같은 메뉴의 차단 모드','표적 공격이 걱정될 때']]]};
+const OSH={
+w:['Windows','쓰는 사람과 회사가 많아 악성코드도 가장 많습니다.',[['노리는 권한','Administrator, SYSTEM'],['대표 사건','WannaCry (2017)'],['당시 원인','패치하지 않은 파일 공유(SMB)']],[['문서 매크로','메일로 받은 문서에서 “콘텐츠 사용”을 누르게 함','매크로 차단'],['원격 데스크톱(RDP)','인터넷에 열린 RDP에 비밀번호 대입','VPN 안에서만 허용'],['로그인 정보 탈취','메모리(LSASS)에 남은 계정 정보 수집','Credential Guard'],['Active Directory','계정 하나로 시작해 회사 전체 장악','관리자 계정 분리'],['DLL 하이재킹','프로그램이 가짜 DLL을 읽게 함','쓰기 권한 제한, 서명 확인']]],
+l:['Linux','서버, 클라우드, 공유기에서 주로 노려집니다.',[['노리는 권한','root'],['대표 사건','XZ Utils 백도어 (2024)'],['당시 원인','널리 쓰는 라이브러리에 심은 코드']],[['SSH 대입','인터넷에 열린 SSH에 비밀번호 반복 시도','키 로그인, 비밀번호 로그인 끄기'],['웹셸','웹 취약점으로 들어와 명령 실행','업로드 검사, 최소 권한'],['잘못된 SUID·sudo','관리자 권한 설정 실수를 이용','권한 정기 점검'],['커널 취약점','일반 계정에서 root로 상승 (예: Dirty Pipe)','커널 업데이트'],['예약 작업','cron에 등록해 다시 살아남음','cron 목록 확인']]],
+m:['macOS','“맥은 안전하다”는 믿음을 노립니다.',[['노리는 권한','관리자 암호, 키체인'],['대표 사건','Flashback (2012)'],['당시 원인','패치가 늦은 Java 취약점']],[['가짜 설치 파일','유명 앱이나 불법 복제판인 척하는 DMG','App Store, 공식 사이트 이용'],['명령 붙여넣기 유도','“이 명령을 터미널에 붙여 넣으세요”','뜻을 모르는 명령 실행 금지'],['가짜 암호 창','시스템 창처럼 꾸며 암호를 입력하게 함','갑자기 뜬 창은 취소'],['권한 허용 유도','화면 녹화, 손쉬운 사용 권한 요구','권한 목록 점검']]],
+a:['Android','앱을 직접 설치할 수 있다는 점을 노립니다.',[['노리는 권한','접근성, 문자, 기기 관리자'],['대표 사건','FluBot (2021)'],['당시 원인','택배 사칭 문자로 설치한 앱']],[['스미싱 앱','문자 링크로 APK 설치','Play 스토어만 이용'],['접근성 권한 악용','화면을 읽고 대신 눌러 이체','접근성 권한 거절'],['가짜 은행 앱','정상 앱 위에 가짜 화면을 덮음','공식 앱 확인'],['전화 가로채기','은행에 건 전화를 사기범에게 연결','다른 전화로 다시 걸기'],['루팅된 기기','보호 장치가 풀린 상태를 이용','루팅하지 않기']]],
+i:['iOS','대량 공격은 드물고, 특정인을 노린 공격이 많습니다.',[['노리는 권한','기기 전체, Apple 계정'],['대표 사건','Pegasus (2021 대규모 폭로)'],['당시 원인','메시지 처리 과정의 제로데이']],[['제로클릭 공격','메시지를 열지 않아도 감염','빠른 업데이트, 차단 모드'],['Apple 계정 피싱','가짜 로그인으로 iCloud 접근','2단계 인증, 패스키'],['악성 프로파일','설정 파일 설치로 통신을 가로챔','모르는 프로파일 삭제'],['탈옥 기기','앱 샌드박스가 풀린 상태를 이용','탈옥하지 않기']]],
+o:['IoT','카메라, 공유기는 업데이트가 드물고 늘 켜져 있습니다.',[['노리는 권한','기기 관리자'],['대표 사건','Mirai (2016)'],['당시 원인','바꾸지 않은 초기 비밀번호']],[['초기 비밀번호','admin / admin 그대로인 기기에 접속','설치 즉시 변경'],['낡은 펌웨어','오래전에 알려진 취약점을 이용','자동 업데이트, 지원 끝난 기기 교체'],['외부 노출','인터넷에서 관리 화면이 바로 보임','원격 관리 끄기'],['내부망 이동','카메라를 거쳐 컴퓨터로','IoT용 서브넷 분리']]],
+c:['클라우드','해킹보다 설정 실수가 원인일 때가 많습니다.',[['노리는 권한','관리자 계정, 액세스 키'],['대표 사건','Capital One (2019)'],['당시 원인','SSRF와 과한 권한']],[['공개된 저장소','누구나 볼 수 있게 열린 파일 저장소','공개 차단 설정'],['유출된 액세스 키','GitHub에 올라간 키로 접속','Gitleaks 점검, 짧은 수명의 키'],['과한 권한','서버 하나가 모든 자료에 접근','최소 권한'],['메타데이터 탈취','SSRF로 서버의 임시 키를 읽음','IMDSv2 같은 보호 설정']]]};
+const ON={w:'Windows',m:'macOS',l:'Linux',a:'Android',i:'iOS',o:'IoT'},OF=k=>['os'+k,'운영체제',[...k=='mal'?'wmlaio':'wml'].map(x=>[x,ON[x]])],CF=k=>['co'+k,'비용',[['f','무료로 시작'],['p','유료']]];
+const PORTS=[[21,'FTP','익명 로그인 허용','높음','누구나 파일을 볼 수 있습니다.','익명 로그인을 끄고 SFTP로 바꾸기'],[22,'SSH','최신 버전, 키 로그인','안전','암호화된 원격 접속입니다.',''],[23,'Telnet','암호화 없음','높음','비밀번호가 그대로 네트워크에 흐릅니다.','서비스를 끄고 SSH 쓰기'],[443,'HTTPS','최신 인증서','안전','암호화된 웹 통신입니다.',''],[3306,'MySQL','인터넷에 공개','높음','데이터베이스가 밖에서 바로 보입니다.','방화벽으로 내부에서만 접속 허용'],[8080,'웹 관리자','초기 비밀번호 사용','심각','admin / admin으로 들어갈 수 있습니다.','비밀번호 변경, 외부 접근 차단']];
+const FLOW=[['허락 받기','대상, 기간, 방법을 문서로 합의합니다. 허락이 없으면 점검도 불법이 될 수 있습니다.','계약서, 범위 문서'],['정보 수집','어떤 서버와 서비스가 있는지 목록을 만듭니다.','nmap'],['스캔','알려진 취약점이 있는지 자동으로 검사합니다.','Nessus, OpenVAS, ZAP'],['검증','결과가 진짜인지 사람이 확인합니다. 스캐너는 틀릴 수 있습니다.','Burp Suite, Metasploit'],['보고와 수정','위험한 것부터 고치고, 다시 검사합니다.','CVSS 점수, 보고서']];
+const u={mode:'one',txt:'hello',a:'hello',b:'hellp',msg:'I love C',k1:42,k2:42,pq:'5',m:9,way:'enc',alg:0,cli:0,gui:0,atk:0,mal:0,hk:0,flow:0,port:3,fix:[],osv:'w',osh:'w',inj:"' OR '1'='1",safe:'no',len:8,set:['a']};
+const seg=(key,list,lab)=>`<div class="row" role="group" aria-label="${lab}">${list.map(([v,n])=>`<button data-set="${key}:${v}" aria-pressed="${u[key]==v}" class="${u[key]==v?'go':''}">${n}</button>`).join('')}</div>`;
+const inp=(key,lab,max=24)=>`<div><label for="i-${key}">${lab}</label><input type="text" id="i-${key}" data-in="${key}" maxlength="${max}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(u[key])}"></div>`;
+const rng=(key,lab,a,b)=>`<div><div class="row" style="justify-content:space-between"><label for="i-${key}">${lab}</label><output class="pf" for="i-${key}">${u[key]}</output></div><input type="range" id="i-${key}" data-in="${key}" min="${a}" max="${b}" value="${u[key]}"></div>`;
+const dl=a=>`<dl class="res tx">${a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const flow=a=>`<div class="fl">${a.map(([t,v,c])=>t=='>'?`<div class="ar">${v}</div>`:`<div class="host ${c||''}"><small>${t}</small>${v}</div>`).join('')}</div>`;
+const browse=(key,D,intro,F=[],osLab)=>{
+ const hit=()=>D.map((x,i)=>i).filter(i=>F.every(([k])=>!u[k]||u[k]=='all'||D[i][3].includes(u[k])));
+ const sel=()=>{const h=hit();return h.includes(+u[key])?+u[key]:h[0]};
+ const card=x=>{const t=x[3],rows=[...x[4]],cost=/[fp]/.test(t)&&osLab;
+  if(cost)rows.push(['비용',t.includes('f')?t.includes('p')?'무료판, 유료판':'무료':'유료']);
+  if(key=='atk')rows.unshift(['피해',[...t].map(c=>({C:'정보 유출',I:'변조·장악',A:'서비스 중단'})[c]).join(', ')]);
+  const os=[...t].filter(c=>ON[c]).map(c=>ON[c]).join(', ');if(os)rows.unshift([osLab||'주로 노리는 곳',os]);
+  const c=x[5];return `<h3>${esc(x[0])}</h3><p style="font-size:17px">${esc(x[2])}</p>${dl(rows.map(q=>q.map(esc)))}${c?`<pre class="term">${c[0]=='\t'?esc(c.slice(1)):'$ '+esc(c)}${x[6]?'\n\n'+esc(x[6]):''}</pre>`:''}`};
+ return {left:()=>`<p>${intro}</p><div class="det" aria-live="polite">${sel()==null?'':card(D[sel()])}</div>`,
+ pic:()=>{const h=hit(),c=sel();return `<div class="grp">${F.map(([k,l,o])=>`<div class="flt" role="group" aria-label="${l}"><span>${l}</span>${[['all','전체'],...o].map(([v,n])=>`<button data-set="${k}:${v}" aria-pressed="${(u[k]||'all')==v}">${n}</button>`).join('')}</div>`).join('')}${F.length?`<p class="cnt" role="status">${h.length} / ${D.length}개</p>`:''}${[...new Set(h.map(i=>D[i][1]))].map(g=>`<div><h3>${g}</h3><div class="row">${h.filter(i=>D[i][1]==g).map(i=>`<button class="it" data-set="${key}:${i}" aria-pressed="${c==i}">${esc(D[i][0])}</button>`).join('')}</div>${D[c]?.[1]==g?`<div class="inl det">${card(D[c])}</div>`:''}</div>`).join('')||'<p>이 조건에 맞는 항목이 없습니다.</p>'}</div>`}}};
+const byos=(key,O,cols)=>({os:1,left:()=>{const x=O[u[key]]||O.w;return `<div class="row" role="group" aria-label="환경 고르기">${Object.keys(O).map(k=>`<button data-set="${key}:${k}" aria-pressed="${u[key]==k}" class="${u[key]==k?'go':''}">${O[k][0]}</button>`).join('')}</div><p style="font-size:17px">${x[1]}</p>${dl(x[2])}`},
+ pic:()=>{const x=O[u[key]]||O.w;return `<div class="osl"><h3>${x[0]} ${cols[0]}</h3>${x[3].map(([a,b,c])=>`<div><strong>${esc(a)}</strong>${cols[1]?`<code>${esc(b)}</code>`:`<p>${esc(b)}</p>`}<p><b>${cols[2]}</b> ${esc(c)}</p></div>`).join('')}</div>`}});
+const strength=()=>{const n={a:26,A:26,1:10,'!':32},c=u.set.reduce((s,x)=>s+n[x],0)||1,l10=u.len*Math.log10(c)-10;
+ const U=[[31557600,'년'],[86400,'일'],[3600,'시간'],[60,'분'],[1,'초']];if(l10<0)return [c,'1초 미만',l10];
+ const y=l10-Math.log10(31557600);if(y>=4){const n=['만','억','조','경'],i=Math.min(3,Math.floor(y/4)-1);return [c,y>=20?'1해 년 이상':`약 ${Math.round(10**(y-4*(i+1))).toLocaleString('ko-KR')}${n[i]} 년`,l10]}
+ const s=10**l10,[d,w]=U.find(x=>s>=x[0]);return [c,`약 ${Math.round(s/d).toLocaleString('ko-KR')}${w}`,l10]};
+const T={
+c:{n:'암호',st:[
+{id:'crypto',n:'두 종류',h:'되돌릴 수 있으면 양방향, 없으면 단방향',
+ left:()=>`${seg('mode',[['one','단방향'],['two','양방향']],'암호 종류')}${inp('txt','원문')}<div class="live"></div>`,
+ live:()=>u.mode=='one'?dl([['되돌리기','불가능'],['키','없음'],['확인하는 법','다시 해시해서 비교'],['쓰는 곳','비밀번호, 파일 검사']]):dl([['되돌리기','키가 있으면 가능'],['키','필요'],['종류','대칭키, 비대칭키'],['쓰는 곳','메시지, 파일, HTTPS']]),
+ pic:()=>{const t=esc(u.txt)||'(빈 글)',b=enc.encode(u.txt);return u.mode=='one'?flow([['원문',t],['>','↓ SHA-256'],['해시 (항상 256비트)',`<span class="sm">${sha(u.txt)}</span>`,'y'],['>','✕ 돌아가는 길 없음']]):flow([['원문',t],['>','↓ 키로 암호화'],['암호문 (학습용 XOR, 키 2a)',hex(xor(b,42))||'-','y'],['>','↓ 키로 복호화'],['복원된 원문',t]])},
+ q:['비밀번호를 서버에 저장할 때 알맞은 방식은?',['단방향','양방향','그대로 저장'],0,'서버가 털려도 원래 비밀번호로 되돌릴 수 없어야 합니다.']},
+{id:'crypto-hash',n:'해시',h:'한 글자만 달라도 전혀 다른 값',
+ left:()=>`<p>두 글을 해시해 256비트를 비교합니다. 노란 칸이 달라진 비트입니다.</p>${inp('a','글 A')}${inp('b','글 B')}<div class="live"></div><p>비밀번호는 사람마다 다른 무작위 값(솔트)을 붙여 해시합니다. 같은 비밀번호라도 결과가 달라집니다.</p>`,
+ live:()=>dl([['A',sha(u.a).slice(0,16)+'…'],['B',sha(u.b).slice(0,16)+'…'],['달라진 비트',diff().reduce((a,x)=>a+x,0)+' / 256']]),
+ pic:()=>`<div class="hash" role="img" aria-label="달라진 비트 그림">${diff().map(x=>`<i class="${x?'n':''}"></i>`).join('')}</div>`,
+ q:['SHA-256에 1GB 파일을 넣으면 결과 길이는?',['1GB','256비트','파일마다 다름'],1,'해시는 입력 길이와 상관없이 결과 길이가 같습니다.']},
+{id:'crypto-sym',n:'대칭키',h:'잠글 때와 열 때 같은 키',
+ left:()=>`<p>두 사람의 키를 다르게 해 보세요. 원문이 깨집니다.</p>${inp('msg','보낼 글')}${rng('k1','보내는 사람의 키',1,127)}${rng('k2','받는 사람의 키',1,127)}<div class="live"></div>`,
+ live:()=>`<p class="fb ${u.k1==u.k2?'g':'b'}"><strong>${u.k1==u.k2?'키가 같아 복호화 성공.':'키가 달라 복호화 실패.'}</strong> 빠르지만, 같은 키를 상대에게 안전하게 전해야 하는 문제가 남습니다.</p>`,
+ pic:()=>{const b=enc.encode(u.msg),c=xor(b,+u.k1);return flow([['보내는 글',esc(u.msg)||'-'],['>',`↓ 키 ${u.k1}`],['암호문 (학습용 XOR)',hex(c)||'-','y'],['>',`↓ 키 ${u.k2}`],['받은 글',esc(show(xor(c,+u.k2)))||'-']])},
+ q:['대칭키 암호는?',['SHA-256','RSA','AES'],2,'AES는 같은 키로 암호화하고 복호화합니다.']},
+{id:'crypto-rsa',n:'RSA',h:'공개키로 잠그고 개인키로 연다',
+ left:()=>`${seg('way',[['enc','암호화'],['sig','전자서명']],'용도')}<div class="row" role="group" aria-label="소수 고르기"><strong>소수</strong>${[[3,'3, 11'],[5,'5, 11'],[7,'7, 13']].map(([v,n])=>`<button data-set="pq:${v}" aria-pressed="${u.pq==v}" class="m${u.pq==v?' go':''}">${n}</button>`).join('')}</div>${rng('m','보낼 숫자 m',2,30)}<div class="live"></div>`,
+ live:()=>{const [p,q,n,f,e,d]=RSA[u.pq];return dl([['n = p × q',`${p} × ${q} = ${n}`],['φ = (p-1)(q-1)',f],['공개키 (e, n)',`(${e}, ${n})`],['개인키 (d, n)',`(${d}, ${n})`],['키의 관계',`${e} × ${d} mod ${f} = 1`]])+`<p style="margin-top:12px">${u.way=='enc'?'누구나 공개키로 잠글 수 있지만, 여는 것은 개인키 주인뿐입니다.':'개인키 주인만 서명할 수 있고, 누구나 공개키로 확인합니다. 실제로는 글의 해시에 서명합니다.'} 실제 n은 2048비트 이상이라 p와 q를 찾기 어렵습니다.</p>`},
+ pic:()=>{const [,,n,,e,d]=RSA[u.pq],s=u.way=='enc',a=s?e:d,b=s?d:e,c=pw(u.m,a,n),X=(b,k)=>`${b}<sup>${k}</sup> mod ${n}`;return flow([[s?'보낼 숫자':'서명할 숫자',u.m],['>',`↓ ${s?'공개키':'개인키'}  ${X(u.m,a)}`],[s?'암호문':'서명',c,'y'],['>',`↓ ${s?'개인키':'공개키'}  ${X(c,b)}`],[s?'복원된 숫자':'확인 결과',pw(c,b,n)]])},
+ q:['친구에게 나만 아는 비밀을 RSA로 보내려면 무엇으로 암호화할까?',['내 개인키','친구의 공개키','친구의 개인키'],1,'친구의 공개키로 잠그면 친구의 개인키로만 열 수 있습니다.']},
+{id:'crypto-list',n:'종류',h:'이름과 상태를 알아 두자',...browse('alg',ALG,'이름을 눌러 보세요.'),q:['지금 새로 만드는 서비스에 쓰면 안 되는 것은?',['AES','MD5','bcrypt'],1,'MD5는 충돌을 쉽게 만들 수 있어 보안 용도로 쓰지 않습니다.']}],
+quiz:['crypto-quiz',[
+['해시의 특징이 아닌 것은?',['결과 길이가 일정하다','키로 원문을 복원한다','입력이 같으면 결과도 같다'],1,'해시는 단방향이라 복원하는 키가 없습니다.'],
+['비대칭키로만 짝지은 것은?',['RSA, ECC','AES, RSA','SHA-256, ECC'],0,'AES는 대칭키, SHA-256은 해시입니다.'],
+['HTTPS가 두 방식을 섞어 쓰는 이유는?',['법으로 정해져 있어서','해시가 느려서','비대칭키로 키를 나누고, 빠른 대칭키로 데이터를 보내려고'],2,'비대칭키는 느리고, 대칭키는 키 전달이 어렵습니다. 서로 보완합니다.'],
+['개인키로 만든 전자서명은 무엇으로 확인할까?',['같은 개인키','공개키','비밀번호'],1,'그래서 누구나 서명을 확인할 수 있습니다.'],
+['비밀번호 해시에 솔트를 붙이는 이유는?',['미리 계산한 표를 못 쓰게 하려고','해시를 짧게 하려고','나중에 복원하려고'],0,'같은 비밀번호도 서로 다른 해시가 되어 미리 만든 표가 쓸모없어집니다.']],
+[['단방향','되돌릴 수 없다. SHA-256, bcrypt'],['대칭키','같은 키 하나. 빠르다. AES'],['비대칭키','공개키와 개인키 한 쌍. RSA, ECC'],['전자서명','개인키로 서명, 공개키로 확인'],['HTTPS','비대칭키로 키를 나누고 대칭키로 통신']]]},
+v:{n:'분석 도구',st:[
+{id:'scan',n:'점검 순서',h:'취약점 분석은 허락에서 시작한다',
+ left:()=>{const f=FLOW[u.flow];return `<h3>${f[0]}</h3><p aria-live="polite" style="font-size:17px;min-height:3.2em">${f[1]}</p>${dl([['쓰는 것',f[2]]])}<div class="row ctl"><button data-step="-1" id="vb"${u.flow>0?'':' disabled'}>이전</button><button class="go" data-step="1" id="vf"${u.flow<4?'':' disabled'}>다음</button><span>${+u.flow+1} / 5</span></div>`},
+ pic:()=>`<div class="steps">${FLOW.map((f,i)=>`<button data-set="flow:${i}" aria-pressed="${u.flow==i}">${f[0]}</button>`).join('')}</div>`,
+ q:['스캐너가 “취약함”이라고 알려 주면 다음에 할 일은?',['바로 서버를 끈다','진짜인지 확인한다','무시한다'],1,'스캐너는 취약하지 않은 것을 취약하다고 할 때가 있습니다(오탐).']},
+{id:'scan-cli',n:'CLI',h:'명령어로 쓰는 도구',...browse('cli',CLI,'빠르고 자동화하기 좋습니다. 예시는 모두 내 컴퓨터를 대상으로 합니다.',[OF('cli')],'되는 운영체제'),q:['C 프로그램의 메모리 누수를 찾을 때 알맞은 것은?',['nmap','Nikto','Valgrind'],2,'Valgrind는 프로그램을 실행하며 해제하지 않은 메모리를 찾습니다.']},
+{id:'scan-gui',n:'프로그램',h:'화면으로 보는 도구',...browse('gui',GUI,'결과를 눈으로 살펴보고 하나씩 시험하기 좋습니다.',[OF('gui'),CF('gui')],'되는 운영체제'),q:['내 앱이 비밀번호를 암호화하지 않고 보내는지 보려면?',['Wireshark','Ghidra','Zenmap'],0,'패킷을 열어 내용이 그대로 보이는지 확인합니다.']},
+{id:'scan-os',n:'운영체제별',h:'내 기기부터 점검해 보자',...byos('osv',OSV,['기본 점검',1,'볼 것']),q:['Linux에서 열린 포트를 확인하는 명령은?',['ss -tulpn','csrutil status','Get-HotFix'],0,'csrutil은 macOS, Get-HotFix는 Windows 명령입니다.']},
+{id:'scan-lab',n:'실습',h:'가상 서버를 점검하고 고쳐 보자',
+ left:()=>{const p=PORTS[u.port],i=+u.port,done=u.fix.includes(i),bad=PORTS.filter((x,j)=>x[5]&&!u.fix.includes(j)).length;return `<p>스캔 결과에서 포트를 골라 위험한 것을 모두 조치하세요.</p>${dl([['포트',p[0]],['서비스',p[1]],['발견한 것',p[2]],['위험도',done?'해결됨':p[3]]])}<p>${p[4]}</p>${p[5]?`<p><strong>조치:</strong> ${p[5]}</p><div><button class="go" data-fix="${i}" id="fix"${done?' disabled':''}>${done?'조치 완료':'조치하기'}</button></div>`:'<p class="fb g"><strong>그대로 두어도 됩니다.</strong></p>'}<p class="task${bad?'':' k'}"><span>${bad?'○':'✓'}</span>${bad?`남은 위험 ${bad}개`:'위험을 모두 없앴습니다. 마지막은 다시 스캔해서 확인하기.'}</p>${u.fix.length?'<div><button data-unfix="1" id="unfix">처음부터</button></div>':''}`},
+ pic:()=>`<div class="ports"><p>shop.example (가상 서버)</p>${PORTS.map((p,i)=>{const ok=!p[5]||u.fix.includes(i);return `<button data-set="port:${i}" aria-pressed="${u.port==i}"><b>${p[0]}</b><span>${p[1]}</span><em class="${ok?'':'bad'}">${ok?(p[5]?'해결됨':'안전'):p[3]}</em></button>`}).join('')}</div>`,
+ q:['데이터베이스 포트가 인터넷에 열려 있다면?',['포트 번호만 바꾼다','내부에서만 접속하게 막는다','그대로 둔다'],1,'번호를 바꿔도 스캔하면 보입니다. 접근 자체를 막아야 합니다.']}],
+quiz:['scan-quiz',[
+['내 서버에서 열린 포트를 찾는 CLI 도구는?',['Ghidra','nmap','Valgrind'],1,'nmap은 포트 스캔의 대표 도구입니다.'],
+['코드를 실행하지 않고 검사하는 방식은?',['정적 분석','동적 분석','패킷 분석'],0,'Cppcheck처럼 소스만 읽는 방식이 정적 분석입니다.'],
+['CVE는 무엇일까?',['위험도 점수','스캐너 이름','공개된 취약점의 고유 번호'],2,'위험도 점수는 CVSS이고 0점에서 10점까지입니다.'],
+['친구의 웹사이트를 허락 없이 스캔해도 될까?',['친구 사이라면 괜찮다','먼저 허락을 받아야 한다','결과만 알려 주면 된다'],1,'허락과 범위 합의가 먼저입니다.'],
+['실행 파일만 있을 때 동작을 분석하는 프로그램은?',['Ghidra','ZAP','Nessus'],0,'Ghidra는 기계어를 C와 비슷한 코드로 되돌려 보여 줍니다.']],
+[['CLI','빠르고 자동화하기 좋다. nmap, Nikto, Lynis'],['프로그램','눈으로 보며 분석한다. Wireshark, Burp Suite'],['정적 분석','실행하지 않고 코드를 읽는다'],['동적 분석','실행하며 지켜본다'],['CVE / CVSS','취약점 번호 / 위험도 점수']]]},
+h:{n:'해킹 유형',st:[
+{id:'attack',n:'공격 유형',h:'어디를 노리는지로 나눠 보자',...browse('atk',ATK,'공격마다 원인이 있고, 원인을 없애면 막을 수 있습니다.',[['dm','피해',[['C','정보 유출'],['I','변조·장악'],['A','서비스 중단']]]]),q:['택배 문자의 링크를 눌러 정보를 입력하게 하는 공격은?',['스니핑','스미싱','DDoS'],1,'문자(SMS)를 이용한 피싱이 스미싱입니다.']},
+{id:'attack-os',n:'운영체제별',h:'환경마다 노리는 곳이 다르다',...byos('osh',OSH,['주요 공격 경로',0,'막는 법']),q:['회사 전체 Windows 계정을 관리해 공격자가 노리는 것은?',['Gatekeeper','Active Directory','cron'],1,'Gatekeeper는 macOS의 앱 검사, cron은 Linux의 예약 작업입니다.']},
+{id:'attack-malware',n:'악성코드',h:'퍼지는 방식과 하는 짓이 다르다',...browse('mal',MAL,'하나의 악성코드가 여러 종류에 속하기도 합니다. WannaCry는 웜처럼 퍼진 랜섬웨어입니다.',[OF('mal')]),q:['사용자가 아무것도 안 해도 네트워크로 퍼지는 것은?',['트로이 목마','바이러스','웜'],2,'웜은 취약점을 이용해 혼자 복제하고 퍼집니다.']},
+{id:'attack-sql',n:'SQL 인젝션',h:'입력이 명령으로 바뀌는 순간',
+ left:()=>`<p>가짜 로그인 화면입니다. admin의 비밀번호는 1234입니다.</p>${seg('safe',[['no','취약한 코드'],['yes','안전한 코드']],'코드 종류')}${inp('inj','비밀번호 입력',40)}<div class="row"><button data-set="inj:1234">1234</button><button data-set="inj:abcd">abcd</button><button data-set="inj:' OR '1'='1">&#39; OR &#39;1&#39;=&#39;1</button></div><div class="live"></div>`,
+ live:()=>`<p>${u.safe=='yes'?'쿼리의 모양을 먼저 정하고 입력은 값으로만 넘깁니다. 무엇을 넣어도 명령이 되지 않습니다.':/'/.test(u.inj)?'입력의 따옴표가 문자열을 끝내 버려, 뒤쪽이 SQL 명령으로 읽힙니다.':'입력을 쿼리에 그대로 이어 붙입니다. 따옴표를 넣으면 어떻게 될까요?'}</p>`,
+ pic:()=>{const s=u.safe=='yes',v=u.inj,t=!s&&/^[^']*'\s*or\s*'([^']*)'\s*=\s*'\1$/i.test(v),r=v=='1234'?['로그인 성공','']:t?['비밀번호 없이 로그인됨','bad']:!s&&/'/.test(v)?['SQL 문법 오류','bad']:['로그인 실패',''];
+  return `<div class="fl"><pre class="sql">SELECT * FROM users\nWHERE id = 'admin'\n  AND pw = ${s?'<mark>?</mark>':`'<mark>${esc(v)}</mark>'`};${s?`\n\n? ← <mark>${esc(v)||' '}</mark> (값)`:''}</pre><div class="ar">↓</div><div class="host ${r[1]}"><small>결과</small>${r[0]}</div>${t?'<p class="why">조건 끝에 붙은 OR이 항상 참이라 비밀번호 검사가 무의미해집니다.</p>':''}</div>`},
+ q:['SQL 인젝션을 막는 가장 확실한 방법은?',['준비된 쿼리 사용','입력칸 숨기기','비밀번호 길게 만들기'],0,'입력을 값으로만 다루면 명령으로 바뀔 수 없습니다.']},
+{id:'attack-password',n:'비밀번호',h:'한 글자 늘 때마다 몇 배로 버틴다',
+ left:()=>`${rng('len','비밀번호 길이',4,20)}<div class="row" role="group" aria-label="쓰는 문자">${[['a','소문자'],['A','대문자'],['1','숫자'],['!','특수문자']].map(([v,n])=>`<button data-tog="${v}" aria-pressed="${u.set.includes(v)}" class="${u.set.includes(v)?'go':''}">${n}</button>`).join('')}</div><div class="live"></div>`,
+ live:()=>{const [c]=strength();return dl([['한 자리의 가짓수',c],['전체 조합',`${c}<sup>${u.len}</sup>`],['가정','1초에 100억 번 대입']])+'<p style="margin-top:12px">무작위로 만든 비밀번호일 때의 계산입니다. password123처럼 흔한 것은 길어도 사전 공격에 바로 뚫립니다.</p>'},
+ pic:()=>{const [,t,l]=strength();return `<div class="big"><p>모든 조합을 대입하는 데</p><strong>${t}</strong><div class="bar"><i style="width:${Math.max(2,Math.min(100,(l+10)/30*100))}%"></i></div><p>${l<5?'위험합니다. 더 길게 만드세요.':l<9.5?'아직 부족합니다.':'충분히 깁니다.'}</p></div>`},
+ q:['소문자 8자리보다 훨씬 오래 버티는 것은?',['소문자 + 숫자 8자리','소문자 16자리','대문자 8자리'],1,'26¹⁶은 36⁸보다 약 150억 배 많습니다. 길이가 가장 효과적입니다.']},
+{id:'attack-tools',n:'해킹 프로그램',h:'같은 도구도 허락이 있으면 점검',...browse('hk',HK,'공격자도 쓰지만 보안 담당자가 방어를 시험할 때도 씁니다. 차이는 허락입니다.',[OF('hk'),CF('hk')],'되는 운영체제'),q:['Hydra 같은 반복 로그인 시도를 막는 방법은?',['로그인 시도 횟수 제한','화면 색 바꾸기','서버 이름 숨기기'],0,'몇 번 틀리면 잠그거나 늦추고, 2단계 인증을 더합니다.']}],
+quiz:['attack-quiz',[
+['파일을 암호화하고 돈을 요구하는 악성코드는?',['루트킷','랜섬웨어','웜'],1,'따로 떼어 둔 백업이 가장 좋은 대비책입니다.'],
+['게시글에 심은 스크립트가 다른 사람의 브라우저에서 실행되는 공격은?',['SQL 인젝션','CSRF','XSS'],2,'출력할 때 이스케이프하면 스크립트가 글자로만 보입니다.'],
+['C의 gets 함수를 쓰면 안 되는 이유는?',['버퍼 오버플로가 생길 수 있어서','속도가 느려서','한글을 못 읽어서'],0,'길이를 확인하지 않아 배열을 넘어 씁니다. fgets를 쓰세요.'],
+['유출된 아이디와 비밀번호를 다른 사이트에 넣어 보는 공격은?',['스니핑','크리덴셜 스터핑','권한 상승'],1,'사이트마다 다른 비밀번호를 쓰면 막을 수 있습니다.'],
+['보안 도구를 연습하기에 알맞은 곳은?',['학교 홈페이지','유명 쇼핑몰','실습용으로 만든 DVWA'],2,'허락된 환경에서만 연습해야 합니다.']],
+[['사람','피싱, 스미싱, 사회공학'],['웹','SQL 인젝션, XSS, CSRF'],['네트워크','스니핑, 중간자, DDoS'],['시스템','버퍼 오버플로, 비밀번호 공격'],['공통 방어','업데이트, 2단계 인증, 백업, 입력 검증']]]}};
+const diff=()=>{const f=t=>[...sha(t)].flatMap(c=>[8,4,2,1].map(k=>parseInt(c,16)&k?1:0)),a=f(u.a),b=f(u.b);return a.map((x,i)=>x==b[i]?0:1)};
+const KS=['c','v','h'],Z={};
+for(const k of KS){Z[k]={cur:0,ans:{},done:{},qi:0,qa:[]};T[k].st.push({id:T[k].quiz[0],n:'퀴즈',h:'확인 퀴즈',quiz:1})}
+const save=()=>{try{localStorage.securityLab=JSON.stringify({Z,u})}catch{}};
+const opts=(o,pick,ans)=>`<div class="opts tx">${o.map((x,i)=>`<button data-o="${i}" class="${pick==null?'':i==ans?'r':i==pick?'w':''}"${pick!=null?' disabled':''}>${esc(x)}</button>`).join('')}</div>`;
+const fb=(pick,ans,t)=>pick==null?'':`<p class="fb ${pick==ans?'g':'b'}" role="status"><strong>${pick==ans?'정답.':'아쉬워요.'}</strong> ${esc(t)}</p>`;
+function live(k){const x=T[k].st[Z[k].cur],r=$('t'+k),l=r.querySelector('.live');if(l&&x.live)l.innerHTML=x.live();
+ r.querySelectorAll('.left output').forEach(o=>o.textContent=u[o.htmlFor[0].slice(2)]);
+ r.querySelector('.mem').innerHTML=x.quiz?`<div class="recap">${T[k].quiz[2].map(([a,b])=>`<p><code>${a}</code>${b}</p>`).join('')}</div>`:x.pic()}
+function render(k){
+ const z=Z[k],st=T[k].st,x=st[z.cur],r=$('t'+k),L=r.querySelector('.left'),f=document.activeElement;
+ const sel=r.contains(f)?f.id?'#'+f.id:['set','tog','fix'].map(n=>f.dataset[n]!=null?`[data-${n}="${CSS.escape(f.dataset[n])}"]`:'').join(''):'';
+ r.querySelector('nav').innerHTML=st.map((y,i)=>`<button data-s="${i}"${i==z.cur?' aria-current="step"':''}>${y.n}${z.done[y.id]?' <span class="d" aria-label="완료">✓</span>':''}</button>`).join('');
+ let h=`<h2>${x.h}</h2>`;
+ if(x.quiz){const Q=T[k].quiz[1];
+  if(z.qi<Q.length){const q=Q[z.qi],a=z.qa[z.qi];h+=`<p>${z.qi+1} / ${Q.length}</p><p style="font-size:18px"><strong>${esc(q[0])}</strong></p>${opts(q[1],a,q[2])}${fb(a,q[2],q[3])}${a!=null?`<div><button class="go" data-qn="1">${z.qi<Q.length-1?'다음 문제':'결과 보기'}</button></div>`:''}`}
+  else{const n=Q.filter((q,i)=>z.qa[i]==q[2]).length;h+=`<p style="font-size:52px;font-weight:700;line-height:1.1">${n} / ${Q.length}</p><p>${n==Q.length?'핵심 개념을 모두 구별할 수 있습니다.':'틀린 개념은 위 단계에서 다시 눌러 보세요.'}</p><div class="row"><button class="go" data-again="1">퀴즈 다시 풀기</button><button data-s="0">처음 단계로</button></div>`}
+ }else{const a=z.ans[x.id];h+=x.left()+`<div class="check"><strong>${esc(x.q[0])}</strong>${opts(x.q[1],a,x.q[2])}${fb(a,x.q[2],x.q[3])}${a!=null?`<div><button class="go" data-s="${z.cur+1}">다음: ${st[z.cur+1].n}</button></div>`:''}</div>`}
+ L.innerHTML=h;r.querySelector('.mem').className=x.quiz||x.os?'mem':'mem first'+(L.querySelector('.det')?' list':'');live(k);
+ const t=sel&&r.querySelector(sel);if(t&&!t.disabled)t.focus({preventScroll:true});save()}
+function go(k,i,top){Z[k].cur=i;try{history.replaceState(null,'','#'+T[k].st[i].id)}catch{}render(k);const n=$('t'+k).querySelector('nav');n.scrollLeft=n.children[i].offsetLeft-n.offsetLeft-60;if(top)n.scrollIntoView({block:'start'})}
+for(const k of KS){const r=$('t'+k);
+ r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,z=Z[k];
+  if(d.s!=null)return go(k,+d.s,!b.closest('nav'));
+  if(d.set){const i=d.set.indexOf(':');u[d.set.slice(0,i)]=d.set.slice(i+1)}
+  else if(d.step)u.flow=Math.max(0,Math.min(4,+u.flow+ +d.step));
+  else if(d.tog)u.set=u.set.includes(d.tog)?(u.set.length>1?u.set.filter(x=>x!=d.tog):u.set):[...u.set,d.tog];
+  else if(d.fix!=null){if(!u.fix.includes(+d.fix))u.fix.push(+d.fix)}
+  else if(d.unfix)u.fix=[];
+  else if(d.o!=null){const x=T[k].st[z.cur];if(x.quiz)z.qa[z.qi]=+d.o;else{z.ans[x.id]=+d.o;z.done[x.id]=1}}
+  else if(d.qn){z.qi++;if(z.qi==T[k].quiz[1].length)z.done[T[k].quiz[0]]=1}
+  else if(d.again){z.qi=0;z.qa=[]}
+  else if(d.copy){const p=$(d.copy);navigator.clipboard.writeText(p.textContent).then(()=>b.textContent='복사됨',()=>{getSelection().selectAllChildren(p);b.textContent='선택됨, 직접 복사하세요'});return}
+  else return;
+  render(k)});
+ r.addEventListener('input',e=>{const n=e.target.dataset.in;if(n){u[n]=e.target.type=='range'?+e.target.value:e.target.value;live(k);save()}})}
+const find=h=>{for(const k of KS){const i=T[k].st.findIndex(x=>'#'+x.id==h);if(i>=0)return [k,i]}};
+window.secTab={get:()=>({Z,u}),hash:on=>{const k=KS[on-2];return T[k].st[Z[k].cur].id},
+ route(h){const f=find(h);if(!f)return 0;if(Z[f[0]].cur!=f[1]){Z[f[0]].cur=f[1];render(f[0])}return KS.indexOf(f[0])+2},
+ start(d){if(!d)try{d=JSON.parse(localStorage.securityLab)}catch{}
+  if(d&&d.Z&&d.u){for(const k of KS){const z=d.Z[k];if(z&&T[k].st[z.cur]&&z.ans&&z.done&&Array.isArray(z.qa))Z[k]=z}
+   for(const n in u)if(d.u[n]!=null&&Array.isArray(d.u[n])==Array.isArray(u[n]))u[n]=d.u[n]}
+  KS.forEach(render)}};
+}
+</script>
+<script>
+// 서브넷 탭
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dot=n=>[24,16,8,0].map(k=>n>>>k&255).join('.'),mask=p=>p?(-1<<(32-p))>>>0:0,net=(ip,p)=>(ip&mask(p))>>>0,bc=(ip,p)=>(ip|~mask(p))>>>0,cnt=p=>2**(32-p)-2;
+const parse=t=>{const m=t.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(!m||m.slice(1).some(x=>+x>255))return null;return m.slice(1).reduce((a,x)=>a*256+ +x,0)};
+const b8=n=>n.toString(2).padStart(8,'0');
+const S=[
+{id:'subnet',n:'마스크',h:'마스크가 주소를 둘로 나눈다',q:['255.255.255.0을 /숫자로 쓰면?',['/16','/24','/32'],1,'255는 1이 8개. 8비트씩 세 묶음이라 앞에서부터 1이 24개입니다.']},
+{id:'subnet-and',n:'AND 계산',h:'AND 한 번이면 네트워크 주소',q:['192.168.0.200에 255.255.255.192를 AND하면?',['192.168.0.128','192.168.0.192','192.168.0.200'],1,'200은 11001000. 앞 두 비트만 남기면 11000000, 즉 192입니다.']},
+{id:'subnet-split',n:'나누기',h:'비트를 빌려 네트워크를 쪼갠다',q:['/27 서브넷 하나에 할당할 수 있는 주소는?',['27개','30개','32개'],1,'호스트 비트가 5개라 32개. 네트워크 주소와 브로드캐스트 주소 2개를 뺍니다.']},
+{id:'subnet-same',n:'통신',h:'같은 서브넷이면 바로 보낸다',q:['마스크가 /26일 때 192.168.0.60과 192.168.0.70은?',['같은 서브넷','다른 서브넷'],1,'/26은 64개씩 나뉩니다. 60은 0~63, 70은 64~127에 속합니다.']},
+{id:'subnet-quiz',n:'퀴즈',h:'확인 퀴즈'}];
+const Q=[
+['255.255.255.240은 /몇일까?',['/27','/28','/29'],1,'240은 11110000. 24 + 4 = 28입니다.'],
+['10.0.0.77/28의 네트워크 주소는?',['10.0.0.0','10.0.0.64','10.0.0.77'],1,'/28은 16개씩 나뉩니다. 77은 64~79에 속하므로 시작 주소는 64입니다.'],
+['192.168.1.0/25의 브로드캐스트 주소는?',['192.168.1.127','192.168.1.128','192.168.1.255'],0,'/25는 128개짜리입니다. 0~127의 마지막 주소가 브로드캐스트입니다.'],
+['컴퓨터 100대가 들어갈 가장 작은 서브넷은?',['/24','/25','/26'],1,'/26은 62대뿐이고 /25는 126대까지 들어갑니다.'],
+['호스트 비트가 모두 0인 주소는?',['첫 번째 컴퓨터의 주소','모두에게 보내는 주소','네트워크 자체를 나타내는 주소'],2,'모두 0이면 네트워크 주소, 모두 1이면 브로드캐스트 주소입니다.']];
+const AND=['IP의 마지막 숫자 130을 2진수로 씁니다. 앞의 255 세 묶음은 AND해도 그대로라 생략합니다.','/26 마스크의 마지막 숫자는 192. 1이 두 개 이어집니다.','위아래가 모두 1일 때만 1. 결과가 네트워크 주소 192.168.0.128입니다.','호스트 비트 6개를 모두 1로 바꾸면 브로드캐스트 주소 192.168.0.191입니다.'];
+let s={on:0,cur:0,ip:'192.168.0.130',p:26,st:0,n:2,k:0,b:100,p4:24,ans:{},done:{},qi:0,qa:[]};
+function save(){try{localStorage.subnetLab=JSON.stringify(s)}catch{}}
+const opts=(o,pick,ans)=>`<div class="opts">${o.map((x,i)=>`<button data-o="${i}" class="${pick==null?'':i==ans?'r':i==pick?'w':''}"${pick!=null?' disabled':''}>${esc(x)}</button>`).join('')}</div>`;
+const fb=(pick,ans,t)=>pick==null?'':`<p class="fb ${pick==ans?'g':'b'}" role="status"><strong>${pick==ans?'정답.':'아쉬워요.'}</strong> ${esc(t)}</p>`;
+const dl=a=>`<dl class="res">${a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const row=(v,cls,off=0)=>`<div class="bb">${[...b8(v)].map((b,i)=>`<i class="${cls(i)}" data-bit="${off+i+1}">${b}</i>`).join('')}</div>`;
+const slider=(v,a,b)=>`<div><div class="row" style="justify-content:space-between"><label for="pfx">마스크 길이</label><output class="pf" for="pfx">/${v}</output></div><input type="range" id="pfx" min="${a}" max="${b}" value="${v}"></div>`;
+function left(){
+ const L=S[s.cur],a=s.ans[L.id];let h=`<h2>${L.h}</h2>`,ask=true;
+ if(s.cur==0)h+=`<p>마스크의 1은 네트워크, 0은 호스트(각 기기) 자리입니다. 막대를 움직여 보세요.</p><div><label for="ipt">IP 주소</label><br><input type="text" id="ipt" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(s.ip)}"><p class="fb b" id="iperr" role="status"></p></div>${slider(s.p,8,30)}<div id="res"></div>`;
+ if(s.cur==1){ask=s.st==3||a!=null;h+=`<p class="m">192.168.0.130 /26</p><p aria-live="polite" style="font-size:17px;min-height:4.8em">${AND[s.st]}</p><div class="row ctl"><button id="sb"${s.st?'':' disabled'}>이전</button><button class="go" id="sf"${s.st<3?'':' disabled'}>다음 계산</button><span>${s.st+1} / 4</span></div>`}
+ if(s.cur==2){const bits=Math.log2(s.n),p=24+bits,z=256/s.n,b=s.k*z,good=s.n>=4&&cnt(p)>=50;
+  h+=`<p>192.168.0.0/24의 호스트 비트를 1개 빌릴 때마다 서브넷이 두 배로 늘고, 크기는 절반이 됩니다.</p><div class="row" role="group" aria-label="서브넷 개수">${[1,2,4,8,16].map(n=>`<button data-n="${n}" aria-pressed="${n==s.n}" class="${n==s.n?'go':''}">${n}개</button>`).join('')}</div>${dl([['빌린 비트',bits+'개'],['마스크',`${dot(mask(p))} (/${p})`],['네트워크','192.168.0.'+b],['할당 가능',`.${b+1} ~ .${b+z-2}`],['브로드캐스트','192.168.0.'+(b+z-1)],['서브넷당 기기',cnt(p)+'대']])}
+<p class="task${good?' k':''}"><span>${good?'✓':'○'}</span><span>50대씩 쓰는 부서 4개를 만들어 보세요. ${good?'4개, 각 62대로 딱 맞습니다.':s.n<4?'지금은 서브넷 수가 부족합니다.':'지금은 자리가 부족합니다.'}</span></p>`}
+ if(s.cur==3){h+=`<p>내 IP와 상대 IP에 같은 마스크를 AND해서 결과가 같으면 같은 서브넷입니다.</p><div class="row" role="group" aria-label="상대 IP"><strong>상대</strong>${[50,100,200].map(n=>`<button data-b="${n}" aria-pressed="${n==s.b}" class="m${n==s.b?' go':''}">.${n}</button>`).join('')}</div>${slider(s.p4,24,28)}<div id="res"></div>`}
+ if(s.cur==4){ask=false;
+  if(s.qi<Q.length){const q=Q[s.qi],x=s.qa[s.qi];h+=`<p>${s.qi+1} / ${Q.length}</p><p style="font-size:18px"><strong>${esc(q[0])}</strong></p>${opts(q[1],x,q[2])}${fb(x,q[2],q[3])}${x!=null?`<div><button class="go" id="sqn">${s.qi<Q.length-1?'다음 문제':'결과 보기'}</button></div>`:''}`}
+  else{const n=Q.filter((q,i)=>s.qa[i]==q[2]).length;h+=`<p style="font-size:52px;font-weight:700;line-height:1.1">${n} / ${Q.length}</p><p>${n==Q.length?'마스크를 읽고, 계산하고, 네트워크를 나눌 수 있습니다.':'틀린 문제는 “나누기” 단계에서 크기를 바꿔 가며 확인해 보세요.'}</p><div class="row"><button class="go" id="sagain">퀴즈 다시 풀기</button><button data-s="2">나누기 단계로</button></div>`}}
+ if(ask)h+=`<div class="check"><strong>${esc(L.q[0])}</strong>${opts(L.q[1],a,L.q[2])}${fb(a,L.q[2],L.q[3])}${a!=null?`<div><button class="go" data-s="${s.cur+1}">다음: ${S[s.cur+1].n}</button></div>`:''}</div>`;
+ const f=document.activeElement,id=f?.id,sel=f?.dataset?.n?`[data-n="${f.dataset.n}"]`:f?.dataset?.b?`[data-b="${f.dataset.b}"]`:null;
+ $('sl').innerHTML=h;const t=id&&$(id)&&!$(id).disabled?$(id):sel?$('sl').querySelector(sel):id=='sf'?$('sb'):null;t?.focus({preventScroll:true})}
+function pic(){
+ const M=$('sm');M.className=s.cur==4?'mem':'mem first';let h='';
+ if(s.cur==0){const ip=parse(s.ip),bad=ip==null;if($('iperr'))$('iperr').textContent=bad?'0~255 숫자 네 개를 점으로 이어 써 주세요.':'';
+  $('sl').querySelector('.pf').textContent='/'+s.p;if(bad)return;
+  $('res').innerHTML=dl([['서브넷 마스크',dot(mask(s.p))],['네트워크 주소',dot(net(ip,s.p))],['브로드캐스트',dot(bc(ip,s.p))],['할당 가능',cnt(s.p).toLocaleString('ko-KR')+'개']]);
+  h=`<div class="bits" id="s1"><div class="oct hd"><span>IP</span><span>2진수 32비트</span><span>마스크</span></div>${[0,1,2,3].map(o=>{const v=ip>>>(24-8*o)&255;return `<div class="oct"><span>${v}</span>${row(v,i=>o*8+i<s.p?'n':'',o*8)}<span>${mask(s.p)>>>(24-8*o)&255}</span></div>`}).join('')}<div class="key"><span><b>노란 칸</b> 네트워크 ${s.p}비트</span><span>흰 칸 호스트 ${32-s.p}비트</span></div></div>`}
+ if(s.cur==1){const c=i=>i<2?'n':'';h=`<div class="bits calc">${[['IP',130],['마스크 /26',192],['AND 결과: 네트워크 주소',128],['호스트 비트를 모두 1로: 브로드캐스트',191]].map(([t,v],i)=>`<div class="${i==2?'sum':''}"><p>${t}</p><div class="oct">${i<=s.st?row(v,c):`<div class="bb">${'<i class="e"></i>'.repeat(8)}</div>`}<span>${i<=s.st?v:''}</span></div></div>`).join('')}</div>`}
+ if(s.cur==2){const z=256/s.n,c={1:1,2:1,4:2,8:2,16:4}[s.n];h=`<div class="blk" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${Array.from({length:s.n},(_,i)=>`<button data-k="${i}" aria-pressed="${i==s.k}">.${i*z}${s.n>8?'<br>':' '}~ .${i*z+z-1}</button>`).join('')}</div>`}
+ if(s.cur==3){const A=parse('192.168.0.30'),B=parse('192.168.0.'+s.b),na=dot(net(A,s.p4)),nb=dot(net(B,s.p4)),same=na==nb,H=(t,x)=>`<div class="host"><small>${t}</small>${dot(x)}</div>`,W='<div class="wire"></div>';
+  $('sl').querySelector('.pf').textContent='/'+s.p4;
+  $('res').innerHTML=dl([['내 IP & 마스크'.replace('&','&amp;'),na],['상대 IP &amp; 마스크',nb]])+`<p class="fb" style="margin-top:12px"><strong>${same?'같은 서브넷.':'다른 서브넷.'}</strong> ${same?'라우터 없이 스위치를 거쳐 바로 전달합니다.':'기본 게이트웨이인 라우터에 맡겨 전달합니다.'}</p>`;
+  h=`<div class="net">${same?`<div class="zone"><p class="y">${na}/${s.p4}</p>${H('나',A)}${W}<div class="dev">스위치</div>${W}${H('상대',B)}</div>`:`<div class="zone"><p>${na}/${s.p4}</p>${H('나',A)}</div>${W}<div class="dev">라우터</div>${W}<div class="zone"><p>${nb}/${s.p4}</p>${H('상대',B)}</div>`}</div>`}
+ if(s.cur==4)h='<div class="recap"><p><code>/26</code>앞에서부터 네트워크 비트가 26개</p><p><code>IP &amp; 마스크</code>네트워크 주소</p><p><code>호스트 = 11…1</code>브로드캐스트 주소</p><p><code>2ⁿ - 2</code>할당 가능한 주소 수 (n은 호스트 비트)</p><p><code>+1비트</code>서브넷은 두 배, 크기는 절반</p></div>';
+ M.innerHTML=h}
+function nav(){$('snav').innerHTML=S.map((x,i)=>`<button data-s="${i}"${i==s.cur?' aria-current="step"':''}>${x.n}${s.done[x.id]?' <span class="d" aria-label="완료">✓</span>':''}</button>`).join('')}
+function render(){nav();left();pic();save()}
+const TB=['p','s','c','v','h'];
+function tab(on){s.on=on;TB.forEach((k,i)=>{const v=i==on,b=$('tab-'+k);$('t'+k).hidden=!v;b.setAttribute('aria-selected',v);b.tabIndex=v?0:-1;if(v)b.parentNode.scrollLeft=b.offsetLeft-60});save()}
+const setHash=h=>{try{history.replaceState(null,'','#'+h)}catch{}};
+function go(i,top){s.cur=i;setHash(S[i].id);render();const n=$('snav');n.scrollLeft=n.children[i].offsetLeft-n.offsetLeft-60;if(top)n.scrollIntoView({block:'start'})}
+const pick=on=>{tab(on);setHash(on>1?window.secTab.hash(on):on?S[s.cur].id:window.pointerStage?.()||'address')};
+TB.forEach((k,i)=>$('tab-'+k).onclick=()=>pick(i));
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.stopPropagation();const on=(s.on+(e.key=='ArrowRight'?1:4))%5;pick(on);$('tab-'+TB[on]).focus()}});
+$('ts').addEventListener('click',e=>{
+ const bit=e.target.closest('#s1 [data-bit]');if(bit){s.p=Math.max(8,Math.min(30,+bit.dataset.bit));$('pfx').value=s.p;pic();save();return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.s!=null)go(+d.s,!b.closest('nav'));
+ else if(d.n){s.n=+d.n;s.k=0;render()}
+ else if(d.k!=null){s.k=+d.k;render();$('sm').querySelector(`[data-k="${s.k}"]`).focus({preventScroll:true})}
+ else if(d.b){s.b=+d.b;render()}
+ else if(d.o!=null){if(s.cur==4)s.qa[s.qi]=+d.o;else{s.ans[S[s.cur].id]=+d.o;s.done[S[s.cur].id]=1}render()}
+ else if(b.id=='sf'){s.st=Math.min(3,s.st+1);render()}
+ else if(b.id=='sb'){s.st=Math.max(0,s.st-1);render()}
+ else if(b.id=='sqn'){s.qi++;if(s.qi==Q.length)s.done['subnet-quiz']=1;render()}
+ else if(b.id=='sagain'){s.qi=0;s.qa=[];render()}
+ else if(b.id=='scopy')navigator.clipboard.writeText($('ssrc').textContent).then(()=>b.textContent='복사됨',()=>{getSelection().selectAllChildren($('ssrc'));b.textContent='선택됨, 직접 복사하세요'})});
+$('ts').addEventListener('input',e=>{if(e.target.id=='ipt')s.ip=e.target.value;else if(e.target.id=='pfx')s[s.cur==3?'p4':'p']=+e.target.value;pic();save()});
+const fromHash=()=>S.findIndex(x=>'#'+x.id==location.hash);
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0){tab(1);if(i!=s.cur)go(i)}else if(location.hash)tab(window.secTab.route(location.hash))});
+window.subnetTab={get:()=>s,start(d){
+ if(!d)try{d=JSON.parse(localStorage.subnetLab)}catch{}
+ if(d&&S[d.cur]&&d.ans&&d.done&&Array.isArray(d.qa))s={...s,...d};
+ const i=fromHash();if(i>=0){s.cur=i;s.on=1}else if(location.hash)s.on=window.secTab.route(location.hash);
+ render();tab(s.on)}};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const A=n=>'0x'+n.toString(16);
+// 메모리 칸: [주소, 타입, 이름, 값]  값이 undefined면 아직 선언 전, '?'면 쓰레기 값
+const fr=n=>({fr:n}),I=(a,n,v)=>[a,'int',n,v],P=(a,n,v)=>[a,'int *',n,v];
+const m1=(x,y)=>[I(0x1000,'x',x),I(0x1004,'y',y)];
+const m2=(x,p)=>[I(0x1000,'x',x),P(0x1008,'p',p)];
+const mv=(a,b,x,y,t,live)=>[fr('main'),I(0x1010,'a',a),I(0x1014,'b',b),...(live?[fr('swap'),I(0x1000,'x',x),I(0x1004,'y',y),I(0x1008,'t',t)]:[])];
+const mr=(a,b,t,live)=>[fr('main'),I(0x1010,'a',a),I(0x1014,'b',b),...(live?[fr('swap'),P(0xff0,'pa',0x1010),P(0xff8,'pb',0x1014),I(0x1000,'t',t)]:[])];
+const m5=(a,p)=>[...[0,1,2,3].map(i=>I(0x1000+4*i,`a[${i}]`,a?.[i])),P(0x1010,'p',p)];
+const arr=[10,20,30,40],arr2=[10,20,99,40];
+const S=[
+{id:'address',n:'주소',h:'모든 변수에는 주소가 있다',
+ code:['int x = 10;','int y = 20;','printf("%d\\n", x);','printf("%p\\n", (void *)&x);'],
+ st:[[0,'int는 4바이트. 컴퓨터가 빈 칸을 잡고 10을 넣습니다.',m1(10)],
+ [1,'y는 다른 칸에 들어갑니다. 왼쪽 숫자가 각 칸의 주소입니다.',m1(10,20)],
+ [2,'x라고 쓰면 칸 안의 값을 읽습니다.',m1(10,20),'10'],
+ [3,'&x라고 쓰면 값이 아니라 칸의 주소를 얻습니다.',m1(10,20),'10\n0x1000']],
+ q:['&y의 값은?',['20','0x1004','0x1000'],1,'&는 “~의 주소”. y가 있는 칸의 주소는 0x1004입니다.']},
+{id:'pointer',n:'포인터',h:'주소를 저장하고, 따라간다',
+ code:['int x = 10;','int *p;','p = &x;','printf("%d\\n", *p);','*p = 99;','printf("%d\\n", x);'],
+ st:[[0,'평범한 int 변수 x입니다.',m2(10)],
+ [1,'p는 int의 주소를 담을 변수. 아직 넣은 게 없어 쓰레기 값이 들어 있습니다. 이때 *p를 쓰면 안 됩니다.',m2(10,'?')],
+ [2,'p에 x의 주소를 저장했습니다. 이제 p가 x를 가리킵니다.',m2(10,0x1000)],
+ [3,'*p는 “p에 적힌 주소로 가서 그 칸을 본다”는 뜻입니다.',m2(10,0x1000),'10'],
+ [4,'화살표 끝에 있는 칸에 99를 씁니다. p는 그대로이고 x가 바뀝니다.',m2(99,0x1000),'10'],
+ [5,'x를 직접 건드리지 않았는데 99가 나옵니다.',m2(99,0x1000),'10\n99']],
+ q:['*p = 99; 를 실행할 때 바뀐 것은?',['p에 저장된 주소','x에 저장된 값','둘 다'],1,'*p는 x의 칸 그 자체입니다. p에 적힌 주소는 바뀌지 않았습니다.']},
+{id:'lab',n:'실험',h:'p만으로 메모리를 바꿔 보자'},
+{id:'swap',n:'함수',h:'왜 swap에는 포인터가 필요할까',
+ v:[{n:'값 전달',code:['void swap(int x, int y) {','    int t = x;','    x = y;','    y = t;','}','','int main(void) {','    int a = 3, b = 7;','    swap(a, b);','    printf("%d %d\\n", a, b);','}'],
+ st:[[7,'main에 a와 b가 있습니다.',mv(3,7)],
+ [0,'값을 넘기면 3과 7이 새 칸 x, y로 복사됩니다.',mv(3,7,3,7,'?',1)],
+ [1,'x의 값을 t에 보관합니다.',mv(3,7,3,7,3,1)],
+ [2,'x만 바뀝니다. a는 그대로입니다.',mv(3,7,7,7,3,1)],
+ [3,'x와 y는 바뀌었지만 복사본일 뿐입니다.',mv(3,7,7,3,3,1)],
+ [9,'swap이 끝나며 복사본도 사라졌습니다. a와 b는 그대로. “주소 전달”을 눌러 비교해 보세요.',mv(3,7),'3 7']]},
+ {n:'주소 전달',code:['void swap(int *pa, int *pb) {','    int t = *pa;','    *pa = *pb;','    *pb = t;','}','','int main(void) {','    int a = 3, b = 7;','    swap(&a, &b);','    printf("%d %d\\n", a, b);','}'],
+ st:[[7,'main에 a와 b가 있습니다.',mr(3,7)],
+ [0,'이번에는 a와 b의 주소를 넘깁니다.',mr(3,7,'?',1)],
+ [1,'pa를 따라가 a의 값 3을 t에 보관합니다.',mr(3,7,3,1)],
+ [2,'pb를 따라가 읽은 7을, pa를 따라가 a에 씁니다.',mr(7,7,3,1)],
+ [3,'pb를 따라가 b에 3을 씁니다.',mr(7,3,3,1)],
+ [9,'swap은 끝났지만 원본 a와 b가 바뀌었습니다.',mr(7,3),'7 3']]}],
+ q:['함수가 main의 변수를 바꾸게 하려면 무엇을 넘길까?',['변수의 값','변수의 주소','변수의 이름'],1,'주소를 알면 함수 안에서도 원본 칸을 찾아갈 수 있습니다.']},
+{id:'array',n:'배열',h:'포인터에 1을 더하면 다음 칸',
+ code:['int a[4] = {10, 20, 30, 40};','int *p = a;','printf("%d\\n", *p);','p++;','printf("%d\\n", *(p + 1));','p[1] = 99;'],
+ st:[[0,'배열은 같은 크기의 칸이 이어진 것. 주소가 4씩 커집니다.',m5(arr)],
+ [1,'여기서 배열 이름 a는 첫 칸의 주소 &a[0]으로 바뀝니다.',m5(arr,0x1000)],
+ [2,'p를 따라가면 a[0]입니다.',m5(arr,0x1000),'10'],
+ [3,'1을 더했는데 주소는 4 커졌습니다. int 한 칸이 4바이트이기 때문입니다.',m5(arr,0x1004),'10'],
+ [4,'p + 1은 p의 다음 칸, 즉 a[2]입니다. p는 움직이지 않습니다.',m5(arr,0x1004),'10\n30'],
+ [5,'p[1]은 *(p + 1)과 같은 말입니다. 그래서 a[2]가 바뀝니다.',m5(arr2,0x1004),'10\n30']],
+ q:['int *p의 값이 0x1000일 때, p + 2는?',['0x1002','0x1004','0x1008'],2,'2칸 × 4바이트 = 8. 포인터 덧셈은 칸 단위로 움직입니다.']},
+{id:'quiz',n:'퀴즈',h:'확인 퀴즈'}];
+const Q=[
+['int x = 5;\nint *p = &x;\n*p = *p + 1;','x의 값은?',['5','6','0x1000'],1,'*p가 곧 x이므로 x = x + 1과 같습니다.'],
+['int x = 5;','x를 가리키는 포인터를 올바르게 만든 것은?',['int *p = x;','int *p = &x;','int p = *x;'],1,'포인터에는 값 5가 아니라 주소 &x를 넣습니다.'],
+['int a = 1, b = 2;\nint *p = &a;\np = &b;\n*p = 9;','a와 b의 값은?',['a=9, b=2','a=1, b=9','a=9, b=9'],1,'p = &b에서 화살표가 b로 옮겨 갔고, 그다음 b에 9를 썼습니다.'],
+['int x = 5;\nint *p = &x;\nint *q = p;\n*q = 0;','*p의 값은?',['0','5','알 수 없음'],0,'p와 q는 같은 주소를 담고 있어 같은 칸 x를 봅니다.'],
+['int *p = NULL;\n*p = 3;','어떤 일이 생길까?',['p가 3이 된다','새 칸이 생기고 3이 들어간다','잘못된 접근으로 보통 프로그램이 종료된다'],2,'NULL은 “가리키는 곳 없음”입니다. 따라갈 칸이 없습니다.']];
+const newLab=()=>({a:1,b:2,c:3,p:0x1000,log:['int a = 1, b = 2, c = 3;','int *p = &a;'],err:0,t1:0,t2:0});
+let s={cur:0,step:0,v:0,done:{},ans:{},qi:0,qa:[],lab:newLab(),num:'7'},prev=null;
+const ok=d=>d&&S[d.cur]&&d.lab&&Array.isArray(d.lab.log)&&Array.isArray(d.qa)&&d.done&&d.ans;
+const cur=()=>S[s.cur],les=()=>cur().v?cur().v[s.v]:cur();
+function save(){try{localStorage.pointerLab=JSON.stringify(s)}catch{}}
+function drawMem(cells,old){
+ const list=cells.filter(c=>!c.fr),by=new Map(list.map(c=>[c[0],c])),was=new Map((old||[]).filter(c=>!c.fr).map(c=>[c[2]+c[0],c[3]]));
+ const hits=new Set(list.filter(c=>c[1]!='int').map(c=>c[3]));
+ const lab=cur().id=='lab';
+ $('cells').innerHTML=cells.map(c=>{
+  if(c.fr)return `<div class="fr">${c.fr}()</div>`;
+  const [a,t,n,v]=c,pt=t!='int',no=v===undefined,ch=old&&!no&&was.get(n+a)!==v;
+  const tag=lab&&!pt?'button':'div';
+  return `<div class="cell"><span class="ad${hits.has(a)?' hit':''}">${A(a)}</span><${tag} class="box${no?' no':pt?' ptr':''}${ch?' ch':''}" data-a="${a}"${tag=='button'?` aria-label="p = &${n}, 현재 값 ${v}"`:''}>${no?'':`<small>${t}${pt?'':' '}${n}</small><b>${v==='?'?'쓰레기 값':pt?(v===0?'NULL':A(v)):v}</b>`}</${tag}></div>`}).join('')+'<svg aria-hidden="true"></svg>';
+ const E=[],ptrs=list.filter(c=>c[1]!='int'&&c[3]!==undefined);
+ if(ptrs.length)for(const c of ptrs){const v=c[3];E.push([c[2],v==='?'?'쓰레기 값':v===0?'NULL':A(v)],['&'+c[2],A(c[0])],['*'+c[2],v==='?'||v===0?'접근 금지':by.get(v)?.[3]??'?']);const t=by.get(v);if(t)E.push([t[2],t[3]])}
+ else for(const c of list)if(c[3]!==undefined)E.push([c[2],c[3]==='?'?'쓰레기 값':c[3]],['&'+c[2],A(c[0])]);
+ $('ex').innerHTML=E.map(e=>`<div><span>${esc(e[0])}</span><b>${e[1]}</b></div>`).join('');
+ $('ex').hidden=!E.length;arrows()}
+function arrows(){
+ const svg=$('cells').querySelector('svg');if(!svg)return;
+ const r=$('cells').getBoundingClientRect(),W=r.width-84;let h='',k=0;
+ for(const b of $('cells').querySelectorAll('.ptr')){
+  const c=memNow().find(c=>c[0]==b.dataset.a),v=c[3];if(v==='?'||v===undefined)continue;
+  const m=e=>{const q=e.getBoundingClientRect();return q.top-r.top+q.height/2},y=m(b),t=$('cells').querySelector(`[data-a="${v}"]`);
+  if(v===0){h+=`<path d="M${W} ${y}h30m0-12v24m8-19v14m8-9v4" fill="none" stroke="#ffd93b" stroke-width="4"/>`;continue}
+  if(!t)continue;
+  const y2=m(t),x=W+62+k*36;k++;
+  h+=`<path d="M${W} ${y}C${x} ${y} ${x} ${y2} ${W+14} ${y2}" fill="none" stroke="#ffd93b" stroke-width="4"/><path d="M${W+3} ${y2}l15-9v18z" fill="#ffd93b"/>`}
+ svg.innerHTML=h}
+const labMem=()=>[I(0x1000,'a',s.lab.a),I(0x1004,'b',s.lab.b),I(0x1008,'c',s.lab.c),P(0x1010,'p',s.lab.p)];
+const memNow=()=>cur().id=='lab'?labMem():cur().id=='quiz'?[]:les().st[s.step][2];
+const opts=(o,pick,ans)=>`<div class="opts">${o.map((x,i)=>`<button data-o="${i}" class="${pick==null?'':i==ans?'r':i==pick?'w':''}"${pick!=null?' disabled':''}>${esc(x)}</button>`).join('')}</div>`;
+const fb=(pick,ans,t)=>pick==null?'':`<p class="fb ${pick==ans?'g':'b'}" role="status"><strong>${pick==ans?'정답.':'아쉬워요.'}</strong> ${esc(t)}</p>`;
+const nextBtn=()=>`<div><button class="go" data-go="${s.cur+1}">다음: ${S[s.cur+1].n}</button></div>`;
+function render(old){
+ const L=cur();
+ $('nav').innerHTML=S.map((x,i)=>`<button data-go="${i}"${i==s.cur?' aria-current="step"':''}>${x.n}${s.done[x.id]?' <span class="d" aria-label="완료">✓</span>':''}</button>`).join('');
+ let h=`<h2>${L.h}</h2>`;
+ if(L.id=='lab'){const l=s.lab;
+  h+=`<p id="note">${l.err?'NULL에는 따라갈 칸이 없습니다. 실제로는 보통 Segmentation fault로 프로그램이 종료됩니다.':'오른쪽 메모리 칸이나 버튼을 눌러 p가 가리킬 곳을 정하세요.'}</p>
+<div class="row" role="group" aria-label="p가 가리킬 곳"><code>p =</code>${[['&a',0x1000],['&b',0x1004],['&c',0x1008],['NULL',0]].map(([n,a])=>`<button class="m${l.p==a?' go':''}" id="t${a}" data-p="${a}">${esc(n)}</button>`).join('')}</div>
+<div class="row"><label for="num"><code>*p =</code></label><input id="num" type="number" min="-999" max="999" value="${esc(s.num)}"><button class="go" id="write">실행</button><button id="reset">처음부터</button></div>
+<div id="code" class="m">${l.log.slice(-5).map((c,i,a)=>`<div${i==a.length-1?' class="on"':''}>${esc(c)}</div>`).join('')}</div>
+${l.err?'<div class="out err">Segmentation fault</div>':''}
+<div><p class="task${l.t1?' k':''}"><span>${l.t1?'✓':'○'}</span>a, b, c를 모두 7로 만들기</p><p class="task${l.t2?' k':''}"><span>${l.t2?'✓':'○'}</span>p를 NULL로 바꾸고 *p에 값 써 보기</p></div>${s.done.lab?nextBtn():''}`;
+ }else if(L.id=='quiz'){
+  if(s.qi<Q.length){const q=Q[s.qi],a=s.qa[s.qi];
+   h+=`<p>${s.qi+1} / ${Q.length}</p><pre id="code">${q[0].split('\n').map(c=>`<div>${esc(c)}</div>`).join('')}</pre><p id="note" style="min-height:0"><strong>${esc(q[1])}</strong></p>${opts(q[2],a,q[3])}${fb(a,q[3],q[4])}${a!=null?`<div><button class="go" id="qn">${s.qi<Q.length-1?'다음 문제':'결과 보기'}</button></div>`:''}`;
+  }else{const n=Q.filter((q,i)=>s.qa[i]==q[3]).length;
+   h+=`<p style="font-size:52px;font-weight:700;line-height:1.1">${n} / ${Q.length}</p><p>${n==Q.length?'포인터를 읽고, 옮기고, 따라갈 수 있습니다.':'틀린 문제는 위 단계에서 화살표를 따라가며 다시 확인해 보세요.'}</p>
+<p>이제 아래 pointer.c를 직접 컴파일해 보세요.</p><div class="row"><button class="go" id="again">퀴즈 다시 풀기</button><button data-go="1">포인터 단계로</button></div>`}
+ }else{const l=les(),t=l.st[s.step],last=s.step==l.st.length-1,needBoth=L.v&&s.v==0;
+  if(L.v)h+=`<div class="row" role="group" aria-label="전달 방식">${L.v.map((x,i)=>`<button data-v="${i}" class="${i==s.v?'go':''}" aria-pressed="${i==s.v}">${x.n}</button>`).join('')}</div>`;
+  h+=`<p id="note" aria-live="polite">${esc(t[1])}</p><div id="code" class="m">${l.code.map((c,i)=>`<div${i==t[0]?' class="on"':''}>${esc(c)||' '}</div>`).join('')}</div>
+<div class="row ctl" id="ctl"><button id="back"${s.step?'':' disabled'}>이전 줄</button><button class="go" id="fwd"${last?' disabled':''}>다음 줄 실행</button><span>${s.step+1} / ${l.st.length}</span></div><div class="out">${esc(t[3]||'')}</div>`;
+  if((last&&!needBoth)||s.ans[L.id]!=null){const a=s.ans[L.id];
+   h+=`<div class="check"><strong>${esc(L.q[0])}</strong>${opts(L.q[1],a,L.q[2])}${fb(a,L.q[2],L.q[3])}${a!=null?nextBtn():''}</div>`}
+ }
+ $('mem').className=L.id=='quiz'?'mem':'mem first'+(L.id=='swap'||L.id=='array'?' long':'');
+ const f=document.activeElement?.id;
+ $('left').innerHTML=h;
+ if(f&&$(f)&&!$(f).disabled)$(f).focus({preventScroll:true});else if(f=='fwd')$('back')?.focus({preventScroll:true});
+ if(L.id=='quiz'){$('cells').innerHTML='';$('ex').hidden=true;$('cells').hidden=true;
+  if(!$('rec')){const d=document.createElement('div');d.id='rec';d.className='recap';d.innerHTML='<p><code>&amp;x</code>x가 있는 칸의 주소</p><p><code>p = &amp;x</code>주소를 저장한다. p가 x를 가리킨다</p><p><code>*p</code>주소를 따라가 그 칸을 읽거나 쓴다</p><p><code>p + 1</code>다음 칸의 주소</p><p><code>NULL</code>가리키는 곳 없음. 따라가지 않는다</p>';$('mem').append(d)}
+ }else{$('rec')?.remove();$('cells').hidden=false;drawMem(memNow(),old)}
+ save()}
+function go(i,push){s.cur=i;s.step=0;s.v=0;if(push)try{history.replaceState(null,'','#'+S[i].id)}catch{}render();const n=$('nav'),b=n.children[i];n.scrollLeft=b.offsetLeft-n.offsetLeft-60}
+function move(d){const o=memNow(),n=s.step+d;if(n<0||n>=les().st.length)return;s.step=n;render(o)}
+function setP(a){const o=labMem();s.lab.p=a;s.lab.err=0;s.lab.log.push('p = '+({4096:'&a',4100:'&b',4104:'&c',0:'NULL'})[a]+';');render(o)}
+function write(){const l=s.lab,o=labMem(),v=Math.max(-999,Math.min(999,parseInt(s.num)||0));l.log.push(`*p = ${v};`);l.err=0;
+ if(l.p===0){l.err=1;l.t2=1}else l[{4096:'a',4100:'b',4104:'c'}[l.p]]=v;
+ if(l.a==7&&l.b==7&&l.c==7)l.t1=1;if(l.t1&&l.t2)s.done.lab=1;l.log=l.log.slice(-8);render(o)}
+window.pointerStage=()=>cur().id;
+$('tp').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go!=null){const nav=b.closest('nav');go(+d.go,1);if(!nav)$('nav').scrollIntoView({block:'start'})}
+ else if(d.v!=null){s.v=+d.v;s.step=0;render()}
+ else if(d.p!=null)setP(+d.p);
+ else if(d.a!=null)setP(+d.a);
+ else if(d.o!=null){const o=+d.o;if(cur().id=='quiz')s.qa[s.qi]=o;else{s.ans[cur().id]=o;s.done[cur().id]=1}render()}
+ else if(b.id=='fwd')move(1);else if(b.id=='back')move(-1);
+ else if(b.id=='write')write();
+ else if(b.id=='reset'){const {t1,t2}=s.lab;s.lab={...newLab(),t1,t2};render()}
+ else if(b.id=='qn'){s.qi++;if(s.qi==Q.length)s.done.quiz=1;render()}
+ else if(b.id=='again'){s.qi=0;s.qa=[];render()}
+ else if(b.id=='copy')navigator.clipboard.writeText($('src').textContent).then(()=>b.textContent='복사됨',()=>{getSelection().selectAllChildren($('src'));b.textContent='선택됨, 직접 복사하세요'});
+});
+document.addEventListener('input',e=>{if(e.target.id=='num'){s.num=e.target.value;save()}});
+document.addEventListener('keydown',e=>{if($('tp').hidden)return;if(e.target.id=='num'){if(e.key=='Enter')write();return}
+ if(e.ctrlKey||e.metaKey||e.altKey||!les().st||e.target.closest('nav,pre'))return;if(e.key=='ArrowRight')move(1);if(e.key=='ArrowLeft')move(-1)});
+const fromHash=()=>S.findIndex(x=>'#'+x.id==location.hash);
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0&&i!=s.cur)go(i)});
+const ro=new ResizeObserver(arrows);
+function start(d){
+ window.secTab.start(d?.sec);window.subnetTab.start(d?.net);
+ if(!ok(d))try{d=JSON.parse(localStorage.pointerLab)}catch{d=null}
+ if(ok(d)){s={...s,...d};delete s.net;delete s.sec}
+ const i=fromHash();if(i>=0&&i!=s.cur){s.cur=i;s.step=0;s.v=0}
+ if(les().st&&!les().st[s.step])s.step=0;
+ render();ro.observe($('cells'));document.fonts?.ready.then(arrows)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...s,net:window.subnetTab.get(),sec:window.secTab.get()}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
